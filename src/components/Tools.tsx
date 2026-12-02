@@ -1,62 +1,52 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { musicController } from "../music";
-import { ChevronDown, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy } from "lucide-react";
+import { supabase } from "../supabase";
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy } from "lucide-react";
 import type { Page } from "../App";
+import "../home.css";
 
-const KIDS = ["Mia", "Leo", "Ava", "Sam", "Zoe", "Max", "Ivy", "Ben", "Ella", "Kai", "Lily", "Noah", "Ruby", "Eli", "Nora", "Finn"];
-const COLORS = ["coral", "sun", "mint", "sky", "grape"];
 const TABLES = [
-  { x: 6, y: 36 }, { x: 37, y: 36 }, { x: 68, y: 36 }, { x: 21, y: 68 }, { x: 53, y: 68 },
+  ["Mia", "Leo", "Ava", "Sam"],
+  ["Zoe", "Max", "Nia", "Jude"],
+  ["Ivy", "Ben", "Ella", "Omar"],
+  ["Kai", "Lily", "Noah", "Tess"],
+  ["Ruby", "Eli", "Nora", "Finn"],
 ];
+const COLORS = ["coral", "sun", "mint", "sky", "grape"];
 
 function HeroPreview() {
   return (
-    <div className="hero-preview" aria-hidden="true">
-      <div className="hp-window">
-        <div className="hp-bar"><i /><i /><i /><span>Room 12 · Ms. Rivera's 2nd Grade</span></div>
+    <figure className="hero-preview" role="img" aria-label="Example seating chart for Ms. Rivera’s second-grade class, with five colorful tables and four students at each table">
+      <div className="hp-window" aria-hidden="true">
+        <div className="hp-bar"><i /><i /><i /><span>Room 12 · Ms. Rivera’s 2nd Grade</span></div>
         <div className="hp-room">
-          <div className="hp-board">WHITEBOARD</div>
+          <div className="hp-board">Whiteboard</div>
           <div className="hp-teacher">Teacher</div>
-          {TABLES.map((t, i) => (
-            <div key={i} className="hp-table" style={{ left: `${t.x}%`, top: `${t.y}%`, animationDelay: `${0.15 + i * 0.08}s` }}>
-              <div className="hp-seats">{[0, 1].map((j) => <b key={j} className={COLORS[(i + j) % 5]}>{KIDS[(i * 3 + j) % KIDS.length]}</b>)}</div>
-              <div className={`hp-surface ${COLORS[(i + 2) % 5]}`} />
-              <div className="hp-seats">{[2, 3].map((j) => <b key={j} className={COLORS[(i + j) % 5]}>{KIDS[(i * 3 + j) % KIDS.length]}</b>)}</div>
-            </div>
-          ))}
+          <div className="hp-tables">
+            {TABLES.map((seats, i) => (
+              <div key={seats[0]} className="hp-table">
+                <div className="hp-seats">{seats.slice(0, 2).map((name, j) => <b key={name} className={COLORS[(i + j) % COLORS.length]}>{name}</b>)}</div>
+                <div className={`hp-surface ${COLORS[(i + 2) % COLORS.length]}`} />
+                <div className="hp-seats">{seats.slice(2).map((name, j) => <b key={name} className={COLORS[(i + j + 2) % COLORS.length]}>{name}</b>)}</div>
+              </div>
+            ))}
+          </div>
           <span className="hp-sticker star">★</span>
           <span className="hp-sticker apple" />
         </div>
       </div>
-    </div>
+    </figure>
   );
 }
 
-const QUOTES = [
-  { text: "Remarkably user-friendly — it saves me valuable planning time every week.", name: "Ms. Schnell", role: "ESL Teacher", color: "sky" },
-  { text: "Keeps my seating organized while truly taking each student's needs into account.", name: "Ms. Creighton", role: "Grade 7/8 Teacher", color: "coral" },
-  { text: "So many group and seating options — it's easy to experiment until the room feels just right.", name: "Ms. Hardimen", role: "Grade 8 Music Teacher", color: "grape" },
-];
-
-const initials = (name: string) => name.replace(/^(Ms|Mr|Mrs|Dr)\.?\s*/i, "").slice(0, 1).toUpperCase();
-
-function Testimonials() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % QUOTES.length), 6500);
-    return () => clearInterval(t);
-  }, [i]);
-  const q = QUOTES[i];
+function TeacherQuote() {
   return (
-    <section className="home-quote" data-testid="home-testimonial">
-      <span className="quote-label">What teachers say</span>
-      <blockquote key={q.name} data-testid="testimonial-text">“{q.text}”</blockquote>
-      <cite key={`${q.name}-cite`}><i className={`av-${q.color}`}>{initials(q.name)}</i><span><b>{q.name}</b><small>{q.role}</small></span></cite>
-      <div className="quote-dots">
-        {QUOTES.map((x, j) => (
-          <button key={x.name} className={j === i ? "on" : ""} data-testid={`testimonial-dot-${j}`} onClick={() => setI(j)} aria-label={`Show quote from ${x.name}`} />
-        ))}
-      </div>
+    <section className="home-quote home-width" aria-labelledby="teacher-quote-title" data-testid="home-testimonial">
+      <h2 id="teacher-quote-title" className="home-label">From the classroom</h2>
+      <figure>
+        <blockquote data-testid="testimonial-text">“Keeps my seating organized while truly taking each student's needs into account.”</blockquote>
+        <figcaption><strong>Ms. Creighton</strong><span>Grade 7/8 Teacher</span></figcaption>
+      </figure>
     </section>
   );
 }
@@ -74,48 +64,93 @@ const HOW_TO = [
 
 function HowTo() {
   return (
-    <section className="howto" id="how-to" data-testid="howto-section">
-      <span className="quote-label howto-label">How to use Deskly</span>
-      <h2>Up and running in minutes.</h2>
-      <div className="howto-grid">
-        {HOW_TO.map((h, i) => (
-          <article key={h.title} className="howto-card" data-testid={`howto-step-${i}`}>
-            <span className={`howto-icon av-${h.color}`}><h.icon size={20} /></span>
-            <span className="howto-num">{String(i + 1).padStart(2, "0")}</span>
-            <h3>{h.title}</h3>
-            <p>{h.text}</p>
-          </article>
+    <section className="home-how home-width" id="how-to" tabIndex={-1} data-testid="howto-section">
+      <h2>How it works</h2>
+      <ol className="home-guide">
+        {HOW_TO.map((step, index) => (
+          <li key={step.title} data-testid={`howto-step-${index}`}>
+            <span className={`home-guide-icon av-${step.color}`}><step.icon size={20} aria-hidden="true" /></span>
+            <div><h3>{step.title}</h3><p>{step.text}</p></div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
 
-export function Tools({ onNavigate }: { onNavigate: (page: Page, classId?: string) => void }) {
-  return (
-    <div className="site-shell">
-      <SiteHeader active="tools" onNavigate={onNavigate} />
-      <main className="home-main">
-        <section className="home-hero">
-          <div className="home-hero-copy">
-            <span className="home-pill"><i /> Classroom tools for teachers</span>
-            <h1 data-testid="home-headline">Your class. <em>Perfectly</em> seated.</h1>
-            <p>Happy tables, calm classrooms. Seating plans in seconds.</p>
-            <div className="home-cta">
-              <button className="text-button filled big" data-testid="home-open-planner-btn" onClick={() => onNavigate("hub")}>Open Deskly <span>→</span></button>
-              <button className="text-button outlined big" data-testid="home-open-groupmaker-btn" onClick={() => onNavigate("groupmaker")}>Try Group Maker</button>
-            </div>
-          </div>
-          <HeroPreview />
-        </section>
+type Navigate = (page: Page, classId?: string) => void;
 
-        <Testimonials />
-        <button className="howto-jump" data-testid="howto-jump-btn" onClick={() => document.getElementById("how-to")?.scrollIntoView({ behavior: "smooth" })}>
-          How to use Deskly <ChevronDown size={18} />
+function HomeHeader({ onNavigate }: { onNavigate: Navigate }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  return (
+    <header className="home-header home-width">
+      <div className="home-menu"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menuOpen) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
+      >
+        <button ref={menuButton} className="home-menu-toggle" aria-expanded={menuOpen} aria-controls="home-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menu
         </button>
+        <nav className="home-menu-links" id="home-navigation" aria-label="Main navigation" hidden={!menuOpen}>
+          <button data-testid="nav-classes-btn" onClick={() => onNavigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
+          <button onClick={() => onNavigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
+          <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
+        </nav>
+      </div>
+      <Brand onClick={() => window.scrollTo(0, 0)} />
+      <MusicToggle />
+    </header>
+  );
+}
+
+export function Tools({ onNavigate }: { onNavigate: Navigate }) {
+  return (
+    <div className="deskly-home">
+      <a className="home-skip" href="#home-content">Skip to content</a>
+      <HomeHeader onNavigate={onNavigate} />
+      <main id="home-content" tabIndex={-1}>
+        <section className="home-scene">
+          <div className="classroom-backdrop" aria-hidden="true">
+            <div className="classroom-board" />
+            <div className="classroom-window" />
+            <div className="classroom-floor" />
+            <div className="classroom-light" />
+          </div>
+          <div className="home-hero home-width">
+            <div className="home-hero-copy">
+              <h1 data-testid="home-headline">A place for<br /> <em>every student.</em></h1>
+              <p>Make seating charts and build balanced groups around the students you teach.</p>
+              <div className="home-cta">
+                <button className="home-primary" data-testid="home-open-planner-btn" onClick={() => onNavigate("hub")}>Open My classes <ArrowRight size={18} aria-hidden="true" /></button>
+                <button className="home-secondary" data-testid="home-open-groupmaker-btn" onClick={() => onNavigate("groupmaker")}>Try Group Maker <ArrowUpRight size={16} aria-hidden="true" /></button>
+              </div>
+            </div>
+            <HeroPreview />
+            <a className="home-how-link" href="#how-to" data-testid="howto-jump-btn"><ArrowDown size={16} aria-hidden="true" /> How it works</a>
+          </div>
+        </section>
+        <TeacherQuote />
         <HowTo />
-        <p className="local-note">Your classes and room plans stay in this browser, on this device.</p>
       </main>
+      <footer className="home-contact" id="contact" tabIndex={-1}>
+        <div className="home-contact-inner home-width">
+          <div>
+            <h2>Contact</h2>
+            {!supabase && <p className="home-storage-note">Your classes and room plans stay in this browser.</p>}
+          </div>
+          <a href="https://github.com/CubeAlgo/Classroom-Desk-Manager/issues">Send feedback on GitHub <ArrowUpRight size={18} aria-hidden="true" /></a>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -141,9 +176,15 @@ export function MusicToggle() {
   );
 }
 
+function Brand({ onClick }: { onClick: () => void }) {
+  return (
+    <button className="brand-lockup" data-testid="brand-home-btn" onClick={onClick}><span className="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="6" rx="2" fill="#f7f4ec" /><circle cx="7.5" cy="5" r="2.2" fill="#f2b632" /><circle cx="16.5" cy="5" r="2.2" fill="#f2785c" /><circle cx="7.5" cy="19" r="2.2" fill="#4a9be8" /><circle cx="16.5" cy="19" r="2.2" fill="#3fb68b" /></svg></span><span className="brand-name">Deskly</span></button>
+  );
+}
+
 export function SiteHeader({ active, onNavigate }: { active: "tools" | "classes"; onNavigate: (page: Page, classId?: string) => void }) {
   return <header className="site-header">
-    <button className="brand-lockup" data-testid="brand-home-btn" onClick={() => onNavigate("tools")}><span className="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="6" rx="2" fill="#f7f4ec" /><circle cx="7.5" cy="5" r="2.2" fill="#f2b632" /><circle cx="16.5" cy="5" r="2.2" fill="#f2785c" /><circle cx="7.5" cy="19" r="2.2" fill="#4a9be8" /><circle cx="16.5" cy="19" r="2.2" fill="#3fb68b" /></svg></span><span className="brand-name">Deskly</span></button>
+    <Brand onClick={() => onNavigate("tools")} />
     <nav className="site-nav"><button data-testid="nav-tools-btn" className={active === "tools" ? "active" : ""} onClick={() => onNavigate("tools")}><span>▦</span> Tools</button><button data-testid="nav-classes-btn" className={active === "classes" ? "active" : ""} onClick={() => onNavigate("hub")}><span>♧</span> My classes</button></nav>
     <div className="header-right">
       <MusicToggle />

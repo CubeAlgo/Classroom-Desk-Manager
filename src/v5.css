@@ -57,18 +57,6 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 .gm-member-name { font-size: 13px; }
 .gm-drag-hint { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 4px; }
 
-/* Testimonials */
-.home-quote { background: var(--p-700); border: 0; color: #f4f1e8; padding: 46px 48px 34px; box-shadow: 0 24px 50px rgba(30,91,74,.22); overflow: hidden; }
-.home-quote::before { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(242,182,50,.16); }
-.home-quote::after { content: ""; position: absolute; left: -40px; bottom: -50px; width: 140px; height: 140px; border-radius: 50%; background: rgba(74,155,232,.16); }
-.quote-label { display: inline-block; font: 800 10px "Inter", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--sun); }
-.home-quote blockquote { color: #fbf8ef; margin-top: 14px; min-height: 70px; animation: rise .45s ease; position: relative; z-index: 1; }
-.home-quote cite { animation: rise .45s .05s ease both; position: relative; z-index: 1; }
-.home-quote cite b { color: #fff; }
-.home-quote cite small { color: rgba(244,241,232,.7); }
-.quote-dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; position: relative; z-index: 1; }
-.quote-dots button { width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; background: rgba(255,255,255,.3); transition: width .25s, background-color .25s; }
-.quote-dots button.on { width: 26px; background: var(--sun); }
 @media (max-width: 800px) {
   .option-grid.five { grid-template-columns: 1fr 1fr; }
   .class-details { grid-template-columns: 1fr; }
@@ -100,23 +88,6 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 .room-viewport.is-full .room-toolbar { width: 100%; }
 .group-col { gap: 10px; }
 .table-container.group-container { gap: 10px; }
-
-/* ── How to ────────────────────────────────────────────────── */
-.howto-jump { display: flex; align-items: center; gap: 6px; margin: 28px auto 0; border: 0; background: transparent; font-size: 14px; font-weight: 700; color: var(--p-700); }
-.howto-jump svg { animation: bob 1.6s ease-in-out infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-.howto { margin-top: 56px; scroll-margin-top: 24px; }
-.howto-label { color: var(--coral); }
-.howto h2 { font-size: 34px; margin: 10px 0 24px; }
-.howto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.howto-card { position: relative; padding: 22px 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); transition: transform .2s, box-shadow .2s; }
-.howto-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.howto-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; }
-.howto-num { position: absolute; top: 20px; right: 20px; font: 700 12px "Inter", sans-serif; color: var(--n-300); }
-.howto-card h3 { font-size: 17px; margin: 16px 0 6px; }
-.howto-card p { font-size: 13px; line-height: 1.55; color: var(--text-soft); }
-@media (max-width: 1000px) { .howto-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 600px) { .howto-grid { grid-template-columns: 1fr; } }
 
 /* ── Coloured seats ───────────────────────────────────────── */
 .seat.seat-tint { border-color: transparent; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.08); }
@@ -167,19 +138,7 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 @media (max-width: 1100px) { .planner-info-row { grid-template-columns: 1fr; } }
 
 /* ── v12: use the full width, bigger type ─────────────────── */
-.home-main, .classes-main, .gm-main { max-width: min(1880px, 97vw); padding-left: 28px; padding-right: 28px; }
-.home-hero { grid-template-columns: 1fr 1.15fr; gap: 72px; }
-.home-hero h1 { font-size: clamp(52px, 6vw, 92px); }
-.home-hero-copy > p { font-size: 22px; max-width: 560px; }
-.text-button.big { padding: 16px 26px; font-size: 15px; }
-.hp-room { height: 440px; }
-.hp-seats b { width: 46px; font-size: 10px; padding: 5px 0; }
-.home-quote { max-width: 980px; }
-.home-quote blockquote { font-size: 30px; }
-.howto h2 { font-size: 40px; }
-.howto-card h3 { font-size: 19px; }
-.howto-card p { font-size: 14px; }
-
+.classes-main, .gm-main { max-width: min(1880px, 97vw); padding-left: 28px; padding-right: 28px; }
 .page-title-kicker { font-size: 18px; }
 .classes-heading h1 { font-size: 34px; }
 .class-list { gap: 14px; }
@@ -206,7 +165,6 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 .gm-controls { justify-content: space-between; }
 .gm-controls > :last-child { margin-left: auto; }
 @media (max-width: 900px) {
-  .home-hero { grid-template-columns: 1fr; gap: 40px; }
-  .home-main, .classes-main, .gm-main { padding-left: 18px; padding-right: 18px; }
+  .classes-main, .gm-main { padding-left: 18px; padding-right: 18px; }
 }
 .gm-controls [data-testid=gm-generate-btn] { margin-left: auto; }
