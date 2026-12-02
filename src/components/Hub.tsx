@@ -97,10 +97,7 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
       <SiteHeader active="classes" onNavigate={onNavigate} />
       <main className="classes-main workspace-main">
         <section className="workspace-heading">
-          <div>
-            <h1>My classes</h1>
-            <p>Manage your rosters, seating plans, and groups.</p>
-          </div>
+          <h1>My classes</h1>
           {!creating && <button className="text-button filled" data-testid="new-class-btn" onClick={() => setCreating(true)}>
             <Plus size={17} aria-hidden="true" /> New class
           </button>}

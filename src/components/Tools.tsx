@@ -129,7 +129,7 @@ function HowTo() {
 type Navigate = (page: Page, classId?: string) => void;
 type WorkspacePage = "classes" | "groupmaker";
 
-function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active?: WorkspacePage }) {
+function HomeHeader({ onNavigate }: { onNavigate: Navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigate = (page: Page) => {
@@ -154,16 +154,13 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
           {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menu
         </button>
         <nav className="home-menu-links" id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
-          {active && <button data-testid="nav-tools-btn" onClick={() => navigate("tools")}>Home <ArrowRight size={16} aria-hidden="true" /></button>}
-          <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
-          <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
-          {!active && <>
-            <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
-          </>}
+          <button data-testid="nav-classes-btn" onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
+          <button onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
+          <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
         </nav>
       </div>
-      <Brand onClick={() => active ? navigate("tools") : window.scrollTo(0, 0)} />
+      <Brand onClick={() => window.scrollTo(0, 0)} />
       <MusicToggle />
     </header>
   );
@@ -193,7 +190,7 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <div className="deskly-home" ref={home}>
       <a className="home-skip" href="#home-content">Skip to content</a>
-      <NavigationHeader onNavigate={onNavigate} />
+      <HomeHeader onNavigate={onNavigate} />
       <main id="home-content" tabIndex={-1}>
         <section className="home-scene">
           <div className="classroom-backdrop" aria-hidden="true" />
@@ -255,8 +252,15 @@ function Brand({ onClick }: { onClick: () => void }) {
 
 export function SiteHeader({ active, onNavigate }: { active: WorkspacePage; onNavigate: Navigate }) {
   return (
-    <div className="workspace-header">
-      <NavigationHeader active={active} onNavigate={onNavigate} />
-    </div>
+    <header className="workspace-header">
+      <div className="workspace-header-inner">
+        <Brand onClick={() => onNavigate("tools")} />
+        <nav className="workspace-nav" aria-label="Workspace navigation">
+          <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => onNavigate("hub")}>My classes</button>
+          <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => onNavigate("groupmaker")}>Group Maker</button>
+        </nav>
+        <MusicToggle />
+      </div>
+    </header>
   );
 }

@@ -49,11 +49,11 @@
   color: var(--home-cream);
 }
 
-:is(.deskly-home, .workspace-header) .home-header .brand-lockup { color: inherit; gap: 8px; }
-:is(.deskly-home, .workspace-header) .home-header .brand-mark { width: 30px; height: 30px; background: transparent; padding: 0; }
-:is(.deskly-home, .workspace-header) .home-header .brand-name { font: 650 24px/1 var(--home-sans); letter-spacing: -.06em; }
+.deskly-home .home-header .brand-lockup { color: inherit; gap: 8px; }
+.deskly-home .home-header .brand-mark { width: 30px; height: 30px; background: transparent; padding: 0; }
+.deskly-home .home-header .brand-name { font: 650 24px/1 var(--home-sans); letter-spacing: -.06em; }
 
-:is(.deskly-home, .workspace-header) .home-header .music-toggle {
+.deskly-home .home-header .music-toggle {
   justify-self: end;
   min-width: 42px;
   justify-content: center;
@@ -62,7 +62,7 @@
   border-color: #fff4dc55;
 }
 
-:is(.deskly-home, .workspace-header) .home-header .music-toggle:hover { background: var(--home-green); }
+.deskly-home .home-header .music-toggle:hover { background: var(--home-green); }
 .home-header .eq i { background: var(--home-amber); }
 .home-menu { position: relative; justify-self: start; }
 
