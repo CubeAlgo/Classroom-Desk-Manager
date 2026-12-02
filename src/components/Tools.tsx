@@ -127,10 +127,15 @@ function HowTo() {
 }
 
 type Navigate = (page: Page, classId?: string) => void;
+type WorkspacePage = "classes" | "groupmaker";
 
-function HomeHeader({ onNavigate }: { onNavigate: Navigate }) {
+function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active?: WorkspacePage }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const navigate = (page: Page) => {
+    setMenuOpen(false);
+    onNavigate(page);
+  };
 
   return (
     <header className="home-header home-width">
@@ -145,17 +150,20 @@ function HomeHeader({ onNavigate }: { onNavigate: Navigate }) {
           }
         }}
       >
-        <button ref={menuButton} className="home-menu-toggle" aria-expanded={menuOpen} aria-controls="home-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+        <button ref={menuButton} className="home-menu-toggle" aria-expanded={menuOpen} aria-controls="deskly-navigation" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menu
         </button>
-        <nav className="home-menu-links" id="home-navigation" aria-label="Main navigation" hidden={!menuOpen}>
-          <button data-testid="nav-classes-btn" onClick={() => onNavigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
-          <button onClick={() => onNavigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
-          <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
+        <nav className="home-menu-links" id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
+          {active && <button data-testid="nav-tools-btn" onClick={() => navigate("tools")}>Home <ArrowRight size={16} aria-hidden="true" /></button>}
+          <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
+          <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
+          {!active && <>
+            <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
+          </>}
         </nav>
       </div>
-      <Brand onClick={() => window.scrollTo(0, 0)} />
+      <Brand onClick={() => active ? navigate("tools") : window.scrollTo(0, 0)} />
       <MusicToggle />
     </header>
   );
@@ -185,7 +193,7 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <div className="deskly-home" ref={home}>
       <a className="home-skip" href="#home-content">Skip to content</a>
-      <HomeHeader onNavigate={onNavigate} />
+      <NavigationHeader onNavigate={onNavigate} />
       <main id="home-content" tabIndex={-1}>
         <section className="home-scene">
           <div className="classroom-backdrop" aria-hidden="true" />
@@ -245,13 +253,10 @@ function Brand({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function SiteHeader({ active, onNavigate }: { active: "tools" | "classes"; onNavigate: (page: Page, classId?: string) => void }) {
-  return <header className="site-header">
-    <Brand onClick={() => onNavigate("tools")} />
-    <nav className="site-nav"><button data-testid="nav-tools-btn" className={active === "tools" ? "active" : ""} onClick={() => onNavigate("tools")}><span>▦</span> Tools</button><button data-testid="nav-classes-btn" className={active === "classes" ? "active" : ""} onClick={() => onNavigate("hub")}><span>♧</span> My classes</button></nav>
-    <div className="header-right">
-      <MusicToggle />
-      <div className="saved-status"><i /> Saved on this device</div>
+export function SiteHeader({ active, onNavigate }: { active: WorkspacePage; onNavigate: Navigate }) {
+  return (
+    <div className="workspace-header">
+      <NavigationHeader active={active} onNavigate={onNavigate} />
     </div>
-  </header>;
+  );
 }

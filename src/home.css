@@ -1,10 +1,13 @@
-.deskly-home {
+.deskly-home, .workspace-shell, .workspace-header {
   --home-cream: #f7f1e4;
   --home-green: #19382e;
   --home-amber: #ffcd8b;
   --home-line: #d7cebb;
   --home-gutter: clamp(24px, 5vw, 88px);
   --home-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.deskly-home {
   position: relative;
   min-height: 100vh;
   color: var(--home-green);
@@ -16,7 +19,7 @@
   margin-inline: auto;
 }
 
-.deskly-home :is(button, a):focus-visible {
+:is(.deskly-home, .workspace-header) :is(button, a):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
@@ -46,11 +49,11 @@
   color: var(--home-cream);
 }
 
-.deskly-home .home-header .brand-lockup { color: inherit; gap: 8px; }
-.deskly-home .home-header .brand-mark { width: 30px; height: 30px; background: transparent; padding: 0; }
-.deskly-home .home-header .brand-name { font: 650 24px/1 var(--home-sans); letter-spacing: -.06em; }
+:is(.deskly-home, .workspace-header) .home-header .brand-lockup { color: inherit; gap: 8px; }
+:is(.deskly-home, .workspace-header) .home-header .brand-mark { width: 30px; height: 30px; background: transparent; padding: 0; }
+:is(.deskly-home, .workspace-header) .home-header .brand-name { font: 650 24px/1 var(--home-sans); letter-spacing: -.06em; }
 
-.deskly-home .home-header .music-toggle {
+:is(.deskly-home, .workspace-header) .home-header .music-toggle {
   justify-self: end;
   min-width: 42px;
   justify-content: center;
@@ -59,7 +62,7 @@
   border-color: #fff4dc55;
 }
 
-.deskly-home .home-header .music-toggle:hover { background: var(--home-green); }
+:is(.deskly-home, .workspace-header) .home-header .music-toggle:hover { background: var(--home-green); }
 .home-header .eq i { background: var(--home-amber); }
 .home-menu { position: relative; justify-self: start; }
 
