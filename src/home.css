@@ -120,63 +120,119 @@
   inset: 0;
   overflow: hidden;
   background:
-    linear-gradient(90deg, #26382c 2%, #526047 32%, transparent 76%),
-    radial-gradient(ellipse at 87% 24%, #d89058, #8b694d 46%, #5f5a41 79%);
-}
-
-.classroom-board {
-  position: absolute;
-  top: 23%;
-  left: 24%;
-  width: 48%;
-  height: 53%;
-  border: 8px solid #695646;
-  border-radius: 4px;
-  background: linear-gradient(125deg, #53614c, #485846 63%, #777052);
-  box-shadow: 0 10px 18px #3e352c55, inset 0 0 24px #283e2c70;
-  transform: skewY(-2deg);
+    linear-gradient(168deg, #332d25 0 8%, transparent 8.3%),
+    radial-gradient(ellipse at 2% 36%, #ba8555, #766347 46%, #374535 88%);
 }
 
 .classroom-window {
   position: absolute;
-  right: -3%;
-  top: 8%;
-  width: 29%;
-  height: 63%;
-  border: 10px solid #6f5039;
+  left: -5%;
+  top: 10%;
+  width: 43%;
+  height: 66%;
+  border: clamp(6px, .75vw, 12px) solid #514632;
   background:
-    linear-gradient(0deg, transparent 47%, #73563e 47% 50%, transparent 50%),
-    repeating-linear-gradient(90deg, transparent 0 calc(33.33% - 7px), #73563e calc(33.33% - 7px) 33.33%),
-    linear-gradient(#e9aa78, #ffc180 53%, #ffd89a 74%, #df9d69);
-  box-shadow: -10px 15px 25px #62483266, 0 0 48px #ffc78550;
-  transform: skewY(-11deg);
+    linear-gradient(0deg, transparent 47%, #604e33 47% 49%, #78623e 49% 50%, transparent 50%),
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 7px), #5e5037 calc(25% - 7px) 25%),
+    radial-gradient(ellipse at 13% 48%, #fff8cc, #f8c58a 42%, transparent 70%),
+    linear-gradient(155deg, #c0c5a6, #ebc491 46%, #cc9764);
+  box-shadow: -2px 6px 0 4px #a88757, 6px 10px 24px #2e2b2266, 12px 0 84px #ffbd7655;
+  transform: skewY(10deg);
+}
+
+.classroom-window::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 9% 35%, #fff4c4a0, transparent 44%),
+    repeating-linear-gradient(115deg, transparent 0 11%, #ffe1aa20 13% 17%, transparent 20% 27%);
+  box-shadow: inset 0 0 22px #67492c99;
+}
+
+.classroom-board {
+  position: absolute;
+  top: 16%;
+  right: -4%;
+  width: 61%;
+  height: 61%;
+  border: clamp(6px, .75vw, 12px) solid #806c4c;
+  border-bottom-width: clamp(9px, 1.15vw, 18px);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(172deg, transparent 0 14px, #ffffda04 15px 16px, transparent 28px),
+    radial-gradient(ellipse at 30% 42%, #617355, #344f3c 59%, #263f35);
+  box-shadow: 0 12px 22px #22322970, inset 0 0 36px #152e29a0;
+  transform: skewY(-4deg);
+}
+
+.classroom-board::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  right: 12%;
+  width: 6%;
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #efe4c4 0 63%, transparent 63% 73%, #daa88b 73%);
 }
 
 .classroom-floor {
   position: absolute;
-  inset: 81% -5% -5%;
+  inset: 80% -7% -9%;
+  border-top: 7px solid #735b3d;
   background:
-    repeating-linear-gradient(2deg, transparent 0 29px, #4a3b2b35 30px 31px),
-    linear-gradient(110deg, #544f3c, #927054 65%, #b6885c);
-  border-top: 7px solid #6a5941;
-  transform: skewY(-2deg);
+    repeating-linear-gradient(3deg, transparent 0 25px, #412f2366 26px 28px),
+    radial-gradient(ellipse at 27% -10%, #bb8b55, #775d43 64%, #344339);
 }
 
-.classroom-floor::before {
+.classroom-rays {
+  position: absolute;
+  inset: 13% -4% -13% -17%;
+  background: repeating-linear-gradient(170deg, transparent 0 10%, #ffe3a031 11% 15%, #ffd18a16 17% 19%, transparent 21% 26%);
+  clip-path: polygon(0 0, 29% 15%, 92% 93%, 2% 100%);
+  transform: skewY(9deg);
+  filter: blur(7px);
+}
+
+.classroom-desk {
+  position: absolute;
+  left: 28%;
+  bottom: -5%;
+  width: 25%;
+  height: 21%;
+  background:
+    linear-gradient(90deg, #544537 0 3%, transparent 3% 77%, #443d32 77% 80%, transparent 80%) 9% bottom / 81% 75% no-repeat,
+    linear-gradient(90deg, #775535, #46372b) 12% 40% / 74% 14% no-repeat;
+}
+
+.classroom-desk::before {
   content: "";
   position: absolute;
-  inset: -8% 0 -12% 41%;
-  background: repeating-linear-gradient(90deg, #ffd39642 0 18%, transparent 18% 21%);
-  transform: skewX(-46deg);
-  filter: blur(4px);
+  inset: 0 0 54%;
+  clip-path: polygon(16% 0, 88% 0, 100% 83%, 99% 100%, 0 100%, 0 83%);
+  background:
+    linear-gradient(0deg, #775539 0 17%, transparent 17%),
+    repeating-linear-gradient(110deg, transparent 0 13%, #ffe1a653 15% 23%, transparent 24% 28%),
+    linear-gradient(125deg, #dba46a, #a37448 68%, #765b43);
 }
 
-.classroom-light {
+.classroom-desk-near {
+  left: 67%;
+  bottom: -10%;
+  width: 35%;
+  height: 25%;
+}
+
+.classroom-shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #19382e 0%, #19382ef2 20%, #19382eb8 43%, #19382e26 72%, #19382e19 100%),
-    linear-gradient(0deg, #1a2c2380 0%, transparent 32%, transparent 65%, #392c1c8c 100%);
+    linear-gradient(0deg, #142d26aa, transparent 24%, transparent 80%, #17312899),
+    radial-gradient(ellipse at 0% 19%, #ffb26860, transparent 42%),
+    radial-gradient(ellipse at 21% 52%, #18342cee 4%, #18342cc9 28%, #19382e55 52%, transparent 75%),
+    linear-gradient(90deg, #112b2330, transparent 61%, #172f26aa);
 }
 
 .home-hero {
@@ -328,7 +384,7 @@
 
 .home-quote {
   display: grid;
-  grid-template-columns: .55fr 1.35fr .47fr;
+  grid-template-columns: .55fr 1.82fr;
   gap: 26px;
   align-items: start;
   padding-block: 46px;
@@ -336,7 +392,45 @@
 }
 
 .home-label { font: 700 11px/1.5 var(--home-sans); letter-spacing: .12em; text-transform: uppercase; }
-.home-quote figure { display: grid; grid-column: 2 / -1; grid-template-columns: 1.35fr .47fr; gap: 26px; align-items: center; margin: 0; }
+.home-quote-controls { display: flex; align-items: center; gap: 2px; margin: 8px 0 0 -7px; }
+
+.home-quote-controls button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+}
+
+.home-quote-controls button:hover { background: #e7e5d7; }
+.home-quote-dot::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
+.home-quote-dot[aria-pressed="true"]::before { background: currentColor; }
+
+.home-quote-slides { display: grid; }
+
+.home-quote figure {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1.35fr .47fr;
+  gap: 26px;
+  align-items: center;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .32s ease, transform .38s ease, visibility 0s .38s;
+}
+
+.home-quote figure[aria-hidden="false"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
 .home-quote blockquote { margin: 0; font: 400 clamp(23px, 2.55vw, 40px)/1.16 Georgia, serif; letter-spacing: -.04em; }
 .home-quote figcaption { justify-self: end; display: grid; gap: 5px; font-size: 13px; }
 .home-quote figcaption span { color: #516357; }
@@ -368,10 +462,18 @@
   .home-hero-copy > p { margin-top: 18px; }
   .home-cta { margin-top: 16px; }
   .hero-preview { width: min(100%, 590px); }
-  .classroom-window { width: 46%; height: 48%; right: -9%; }
-  .classroom-light { background: linear-gradient(105deg, #19382e 0%, #19382ed4 38%, #19382e55 100%); }
+  .classroom-window { left: -18%; top: 8%; width: 64%; height: 57%; }
+  .classroom-board { right: -12%; top: 22%; width: 73%; height: 54%; }
+  .classroom-rays { left: -30%; right: -25%; }
+  .classroom-shade {
+    background:
+      linear-gradient(0deg, #122e27b0, transparent 26%, transparent 81%, #19382ea6),
+      radial-gradient(ellipse 66% 32% at 0% 20%, #ffae613f, transparent 94%),
+      radial-gradient(ellipse at 32% 28%, #16342cf5 0%, #16342cd9 29%, #19382e55 64%, transparent 83%);
+  }
   .home-quote { grid-template-columns: 1fr; gap: 13px; padding-block: 34px; }
-  .home-quote figure { grid-column: auto; }
+  .home-quote-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; }
+  .home-quote-controls { margin: 0 -7px 0 0; }
   .home-how { grid-template-columns: 1fr; }
 }
 
@@ -381,4 +483,33 @@
   .home-quote figure { grid-template-columns: 1fr; gap: 14px; }
   .home-quote figcaption { justify-self: start; }
   .home-guide { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.deskly-home) { scroll-behavior: smooth; }
+
+  .classroom-rays { animation: classroom-sunlight 4s ease-out both; }
+
+  @supports (animation-timeline: view()) {
+    .home-quote, .home-how h2, .home-guide li, .home-contact-inner {
+      animation: home-scroll-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 72%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-quote figure { transition: none; }
+  .deskly-home .eq i { animation: none; }
+}
+
+@keyframes home-scroll-in {
+  from { opacity: .48; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes classroom-sunlight {
+  from { opacity: .3; transform: translateX(-10px) skewY(9deg); }
+  to { opacity: 1; transform: skewY(9deg); }
 }

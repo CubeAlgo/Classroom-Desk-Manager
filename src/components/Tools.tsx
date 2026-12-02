@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { musicController } from "../music";
 import { supabase } from "../supabase";
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy, Pause, Play } from "lucide-react";
 import type { Page } from "../App";
 import "../home.css";
 
@@ -39,14 +39,65 @@ function HeroPreview() {
   );
 }
 
-function TeacherQuote() {
+const TEACHER_QUOTES = [
+  { text: "Keeps my seating organized while truly taking each student's needs into account.", name: "Ms. Creighton", role: "Grade 7/8 Teacher" },
+  { text: "Remarkably user-friendly — it saves me valuable planning time every week.", name: "Ms. Schnell", role: "ESL Teacher" },
+  { text: "So many group and seating options — it's easy to experiment until the room feels just right.", name: "Ms. Hardiman", role: "Grade 8 Music Teacher" },
+];
+
+function TeacherQuotes() {
+  const section = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPlaying(!preference.matches);
+    preference.addEventListener("change", update);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.4), { threshold: 0.4 });
+    if (section.current) observer.observe(section.current);
+    return () => {
+      preference.removeEventListener("change", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !inView || hovering) return;
+    const timer = window.setTimeout(() => setActive((quote) => (quote + 1) % TEACHER_QUOTES.length), 7000);
+    return () => window.clearTimeout(timer);
+  }, [active, inView, playing, hovering]);
+
+  const rotationLabel = playing ? "Pause quote rotation" : "Play quote rotation";
   return (
-    <section className="home-quote home-width" aria-labelledby="teacher-quote-title" data-testid="home-testimonial">
-      <h2 id="teacher-quote-title" className="home-label">From the classroom</h2>
-      <figure>
-        <blockquote data-testid="testimonial-text">“Keeps my seating organized while truly taking each student's needs into account.”</blockquote>
-        <figcaption><strong>Ms. Creighton</strong><span>Grade 7/8 Teacher</span></figcaption>
-      </figure>
+    <section ref={section} className="home-quote home-width" aria-labelledby="teacher-quote-title" data-testid="home-testimonial"
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovering(true); }}
+      onPointerLeave={() => setHovering(false)}
+      onFocusCapture={(event) => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
+    >
+      <div className="home-quote-heading">
+        <h2 id="teacher-quote-title" className="home-label">From the classroom</h2>
+        <div className="home-quote-controls">
+          <button type="button" className="home-quote-play" aria-label={rotationLabel} title={rotationLabel} onClick={() => setPlaying(!playing)}>
+            {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          </button>
+          {TEACHER_QUOTES.map((quote, index) => (
+            <button type="button" key={quote.name} className="home-quote-dot" aria-label={`Show quote from ${quote.name}`} aria-pressed={active === index}
+              onClick={() => { setActive(index); setPlaying(false); }}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="home-quote-slides" aria-live={playing ? "off" : "polite"} aria-atomic="true">
+        {TEACHER_QUOTES.map((quote, index) => (
+          <figure key={quote.name} aria-hidden={active !== index}>
+            <blockquote data-testid={active === index ? "testimonial-text" : undefined}>“{quote.text}”</blockquote>
+            <figcaption><strong>{quote.name}</strong><span>{quote.role}</span></figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
   );
 }
@@ -124,7 +175,10 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
             <div className="classroom-board" />
             <div className="classroom-window" />
             <div className="classroom-floor" />
-            <div className="classroom-light" />
+            <div className="classroom-rays" />
+            <div className="classroom-desk" />
+            <div className="classroom-desk classroom-desk-near" />
+            <div className="classroom-shade" />
           </div>
           <div className="home-hero home-width">
             <div className="home-hero-copy">
@@ -139,7 +193,7 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
             <a className="home-how-link" href="#how-to" data-testid="howto-jump-btn"><ArrowDown size={16} aria-hidden="true" /> How it works</a>
           </div>
         </section>
-        <TeacherQuote />
+        <TeacherQuotes />
         <HowTo />
       </main>
       <footer className="home-contact" id="contact" tabIndex={-1}>
