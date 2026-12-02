@@ -49,14 +49,13 @@ function TeacherQuotes() {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
-  const [hovering, setHovering] = useState(false);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPlaying(!preference.matches);
     preference.addEventListener("change", update);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.4), { threshold: 0.4 });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.25), { threshold: 0.25 });
     if (section.current) observer.observe(section.current);
     return () => {
       preference.removeEventListener("change", update);
@@ -65,16 +64,14 @@ function TeacherQuotes() {
   }, []);
 
   useEffect(() => {
-    if (!playing || !inView || hovering) return;
-    const timer = window.setTimeout(() => setActive((quote) => (quote + 1) % TEACHER_QUOTES.length), 7000);
+    if (!playing || !inView) return;
+    const timer = window.setTimeout(() => setActive((quote) => (quote + 1) % TEACHER_QUOTES.length), 4600);
     return () => window.clearTimeout(timer);
-  }, [active, inView, playing, hovering]);
+  }, [active, inView, playing]);
 
   const rotationLabel = playing ? "Pause quote rotation" : "Play quote rotation";
   return (
-    <section ref={section} className="home-quote home-width" aria-labelledby="teacher-quote-title" data-testid="home-testimonial"
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovering(true); }}
-      onPointerLeave={() => setHovering(false)}
+    <section ref={section} className="home-quote home-width" aria-labelledby="teacher-quote-title" data-testid="home-testimonial" data-reveal
       onFocusCapture={(event) => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
     >
       <div className="home-quote-heading">
@@ -116,10 +113,10 @@ const HOW_TO = [
 function HowTo() {
   return (
     <section className="home-how home-width" id="how-to" tabIndex={-1} data-testid="howto-section">
-      <h2>How it works</h2>
+      <h2 data-reveal>How it works</h2>
       <ol className="home-guide">
         {HOW_TO.map((step, index) => (
-          <li key={step.title} data-testid={`howto-step-${index}`}>
+          <li key={step.title} data-reveal data-testid={`howto-step-${index}`}>
             <span className={`home-guide-icon av-${step.color}`}><step.icon size={20} aria-hidden="true" /></span>
             <div><h3>{step.title}</h3><p>{step.text}</p></div>
           </li>
@@ -165,25 +162,37 @@ function HomeHeader({ onNavigate }: { onNavigate: Navigate }) {
 }
 
 export function Tools({ onNavigate }: { onNavigate: Navigate }) {
+  const home = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        (entry.target as HTMLElement).dataset.reveal = "visible";
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -24px" });
+
+    home.current?.querySelectorAll<HTMLElement>("[data-reveal]").forEach((item) => {
+      if (item.getBoundingClientRect().top < window.innerHeight) return;
+      item.dataset.reveal = "pending";
+      observer.observe(item);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="deskly-home">
+    <div className="deskly-home" ref={home}>
       <a className="home-skip" href="#home-content">Skip to content</a>
       <HomeHeader onNavigate={onNavigate} />
       <main id="home-content" tabIndex={-1}>
         <section className="home-scene">
-          <div className="classroom-backdrop" aria-hidden="true">
-            <div className="classroom-board" />
-            <div className="classroom-window" />
-            <div className="classroom-floor" />
-            <div className="classroom-rays" />
-            <div className="classroom-desk" />
-            <div className="classroom-desk classroom-desk-near" />
-            <div className="classroom-shade" />
-          </div>
+          <div className="classroom-backdrop" aria-hidden="true" />
           <div className="home-hero home-width">
             <div className="home-hero-copy">
-              <h1 data-testid="home-headline">A place for<br /> <em>every student.</em></h1>
-              <p>Make seating charts and build balanced groups around the students you teach.</p>
+              <h1 data-testid="home-headline">Your class.<br /> <em>Perfectly seated.</em></h1>
+              <p>Happy tables, calm classrooms. Seating plans in seconds.</p>
               <div className="home-cta">
                 <button className="home-primary" data-testid="home-open-planner-btn" onClick={() => onNavigate("hub")}>Open My classes <ArrowRight size={18} aria-hidden="true" /></button>
                 <button className="home-secondary" data-testid="home-open-groupmaker-btn" onClick={() => onNavigate("groupmaker")}>Try Group Maker <ArrowUpRight size={16} aria-hidden="true" /></button>
@@ -197,7 +206,7 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
         <HowTo />
       </main>
       <footer className="home-contact" id="contact" tabIndex={-1}>
-        <div className="home-contact-inner home-width">
+        <div className="home-contact-inner home-width" data-reveal>
           <div>
             <h2>Contact</h2>
             {!supabase && <p className="home-storage-note">Your classes and room plans stay in this browser.</p>}
