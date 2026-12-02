@@ -125,7 +125,7 @@
 
 .classroom-backdrop::before {
   content: "";
-  background: url("./assets/classroom-sunset.webp") center center / cover no-repeat;
+  background: url("./assets/classroom-sunset.webp") center top / cover no-repeat;
 }
 
 .classroom-backdrop::after {
@@ -322,8 +322,8 @@
   margin: 0;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity .18s ease, transform .23s ease, visibility 0s .23s;
+  transform: translateY(-5px);
+  transition: opacity .28s ease-out, transform .33s ease-out, visibility 0s .33s;
 }
 
 .home-quote figure[aria-hidden="false"] {
@@ -363,7 +363,7 @@
   .home-hero-copy > p { margin-top: 18px; }
   .home-cta { margin-top: 16px; }
   .hero-preview { width: min(100%, 590px); }
-  .classroom-backdrop::before { background-position: 11% center; }
+  .classroom-backdrop::before { background-position: 11% top; }
   .classroom-backdrop::after {
     background:
       linear-gradient(180deg, #13251eaa, transparent 14%, transparent 79%, #172a22a6),
@@ -400,7 +400,7 @@
   [data-reveal="pending"]:not(:focus-within) { opacity: .35; transform: translateY(24px); }
   .home-guide li:nth-child(even) { transition-delay: .06s; }
 
-  .home-quote figure[aria-hidden="false"] { animation: quote-arrive .38s ease-out .07s both; }
+  .home-quote figure[aria-hidden="false"] { animation: quote-arrive .54s ease-in-out .13s both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -419,6 +419,6 @@
 }
 
 @keyframes quote-arrive {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: none; }
 }

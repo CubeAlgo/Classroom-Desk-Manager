@@ -65,7 +65,7 @@ function TeacherQuotes() {
 
   useEffect(() => {
     if (!playing || !inView) return;
-    const timer = window.setTimeout(() => setActive((quote) => (quote + 1) % TEACHER_QUOTES.length), 4600);
+    const timer = window.setTimeout(() => setActive((quote) => (quote + 1) % TEACHER_QUOTES.length), 6200);
     return () => window.clearTimeout(timer);
   }, [active, inView, playing]);
 
