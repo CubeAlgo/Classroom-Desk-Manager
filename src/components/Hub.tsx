@@ -123,7 +123,7 @@ function ClassCard({ cls, index, count, onNavigate, onDelete }: {
             }}
           >
             <summary aria-label={`Options for ${cls.name}`}><Ellipsis size={20} aria-hidden="true" /></summary>
-            <div className="workspace-menu-panel">
+            <div className="deskly-menu-panel">
               <button data-testid={`class-edit-btn-${index}`} onClick={() => onNavigate("setup", cls.id)}><Settings2 aria-hidden="true" /> Edit setup</button>
               <button onClick={() => onNavigate("groupmaker", cls.id)}><Users aria-hidden="true" /> Group Maker</button>
               <button className="class-options-delete" data-testid={`class-delete-btn-${index}`} onClick={(event) => {

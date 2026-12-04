@@ -24,27 +24,17 @@
 .workspace-header .brand-mark { width: clamp(35px, 3.2vw, 46px); height: clamp(35px, 3.2vw, 46px); padding: 0; border-radius: 11px; background: var(--home-green); }
 .workspace-header .brand-name { font: 700 clamp(23px, 2.2vw, 31px)/1 Georgia, serif; letter-spacing: -.04em; }
 
-.workspace-header .home-menu-toggle {
-  width: 44px;
-  justify-content: center;
-  border-radius: 12px;
-}
-.workspace-header .home-menu-toggle svg { width: 24px; height: 24px; }
 .workspace-header .home-menu-toggle:hover,
 .workspace-header .home-menu-toggle[aria-expanded="true"] { background: #ebe9d9; }
-.workspace-header .home-menu-links {
-  top: calc(100% + 12px);
-  width: min(244px, calc(100vw - 48px));
-}
 
-.workspace-menu-panel {
+.deskly-menu-panel {
   padding: 6px;
   border: 1px solid #ded7c7;
   border-radius: 15px;
   background: #fcf9f0;
   box-shadow: 0 12px 30px #19382e24;
 }
-.workspace-menu-panel button {
+.deskly-menu-panel :is(button, a) {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -59,11 +49,12 @@
   font-size: 14px;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
 }
-.workspace-menu-panel svg { flex: none; width: 18px; height: 18px; }
-.workspace-menu-panel button:hover { background: #f0ecdf; }
-.workspace-menu-panel button[aria-current="page"] { background: #e6ead9; font-weight: 700; }
-.workspace-menu-panel button:focus-visible { outline-offset: -2px; }
+.deskly-menu-panel svg { flex: none; width: 18px; height: 18px; }
+.deskly-menu-panel :is(button, a):hover { background: #f0ecdf; }
+.deskly-menu-panel [aria-current="page"] { background: #e6ead9; font-weight: 700; }
+.deskly-menu-panel :is(button, a):focus-visible { outline-offset: -2px; }
 .workspace-header .music-toggle {
   justify-self: end;
   justify-content: center;
@@ -250,8 +241,8 @@
 .class-options summary::-webkit-details-marker { display: none; }
 .class-options summary:hover, .class-options[open] summary { background: var(--workspace-tint); }
 .class-options summary:focus-visible { outline: 2px solid var(--p-600); outline-offset: 3px; }
-.class-options .workspace-menu-panel { position: absolute; z-index: 2; top: calc(100% + 6px); right: 0; width: 176px; }
-.workspace-menu-panel .class-options-delete { color: #a63333; }
+.class-options .deskly-menu-panel { position: absolute; z-index: 2; top: calc(100% + 6px); right: 0; width: 176px; }
+.deskly-menu-panel .class-options-delete { color: #a63333; }
 
 .class-thumbnail {
   position: relative;

@@ -69,45 +69,32 @@
 .home-menu-toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: inherit;
   background: transparent;
   border: 0;
-  font-weight: 650;
+  border-radius: 12px;
+}
+
+.home-header .home-menu-toggle:hover,
+.home-header .home-menu-toggle[aria-expanded="true"] {
+  background: #ebe9d9;
+  color: var(--home-green);
+}
+
+.home-header .home-menu-toggle:focus-visible {
+  outline-color: var(--home-cream);
 }
 
 .home-menu-links {
   position: absolute;
   top: calc(100% + 12px);
   left: 0;
-  width: min(264px, calc(100vw - 2 * var(--home-gutter)));
-  padding: 8px;
-  background: var(--home-cream);
-  color: var(--home-green);
-  border-radius: 12px;
-  box-shadow: 0 14px 40px #101e1880;
+  width: min(244px, calc(100vw - 48px));
 }
-
-.home-menu-links :is(button, a) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font-weight: 650;
-  text-align: left;
-  text-decoration: none;
-}
-
-.home-menu-links :is(button, a):hover { background: #e7e5d7; }
 
 .home-scene {
   position: relative;

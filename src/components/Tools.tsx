@@ -135,7 +135,7 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigate = (page: Page) => {
     setMenuOpen(false);
-    if (active) menuButton.current?.focus();
+    menuButton.current?.focus();
     onNavigate(page);
   };
 
@@ -159,21 +159,22 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
           }
         }}
       >
-        <button ref={menuButton} className="home-menu-toggle" aria-label={active ? "Menu" : undefined} aria-expanded={menuOpen} aria-controls="deskly-navigation" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}{!active && " Menu"}
+        <button ref={menuButton} className="home-menu-toggle" aria-label="Menu" aria-expanded={menuOpen} aria-controls="deskly-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
-        <nav className={active ? "home-menu-links workspace-menu-panel" : "home-menu-links"} id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
+        <nav className="home-menu-links deskly-menu-panel" id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
+          <button aria-current={active ? undefined : "page"} onClick={() => {
+            navigate("tools");
+            if (!active) window.scrollTo(0, 0);
+          }}><House aria-hidden="true" /> Home</button>
+          <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}><GraduationCap aria-hidden="true" /> My Classes</button>
+          <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}><Users aria-hidden="true" /> Group Maker</button>
           {active ? <>
-            <button onClick={() => navigate("tools")}><House aria-hidden="true" /> Home</button>
-            <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}><GraduationCap aria-hidden="true" /> My Classes</button>
-            <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}><Users aria-hidden="true" /> Group Maker</button>
             <button onClick={() => openHomeSection("how-to")}><BookOpen aria-hidden="true" /> How It Works</button>
             <button onClick={() => openHomeSection("contact")}><Mail aria-hidden="true" /> Contact</button>
           </> : <>
-            <button data-testid="nav-classes-btn" onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
-            <button onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
-            <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#how-to" onClick={() => setMenuOpen(false)}><BookOpen aria-hidden="true" /> How It Works</a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}><Mail aria-hidden="true" /> Contact</a>
           </>}
         </nav>
       </div>
