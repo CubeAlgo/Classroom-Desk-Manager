@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { ArrowLeft, ArrowRight, LayoutGrid, Users } from "lucide-react";
 import { fetchClasses, fetchStudents, fetchConstraints, type ClassRow, type StudentRow, type ConstraintRow } from "../db";
 import { fromRow, generateArrangements, rescoreGroups, type Arrangement, type Student, type Constraint } from "../engine";
 import { tier, shortName } from "./Planner";
@@ -8,7 +9,7 @@ import { SiteHeader } from "./Tools";
 import type { Page } from "../App";
 
 export function GroupMaker({ onNavigate, classId }: { onNavigate: (page: Page, classId?: string) => void; classId?: string }) {
-  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [classes, setClasses] = useState<ClassRow[] | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(classId ?? null);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [constraints, setConstraints] = useState<ConstraintRow[]>([]);
@@ -18,7 +19,10 @@ export function GroupMaker({ onNavigate, classId }: { onNavigate: (page: Page, c
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchClasses().then(setClasses).catch(console.error);
+    fetchClasses().then(setClasses).catch((error) => {
+      console.error(error);
+      setClasses([]);
+    });
   }, []);
 
   const loadClass = useCallback(async (cid: string) => {
@@ -78,56 +82,68 @@ export function GroupMaker({ onNavigate, classId }: { onNavigate: (page: Page, c
     setArrangements((prev) => prev.map((a) => a.id === selected.id ? { ...a, groups: kept, ...metrics } : a));
     setDrag(null);
   };
-  const selectedClass = classes.find((c) => c.id === selectedClassId) || null;
+  const selectedClass = classes?.find((c) => c.id === selectedClassId);
 
   return (
-    <div className="site-shell">
-      <SiteHeader active="tools" onNavigate={onNavigate} />
-      <main className="gm-main">
-        <section className="gm-intro">
-          <h1>Make groups<br />that work together.</h1>
+    <div className="site-shell workspace-shell workspace-scene">
+      <SiteHeader active="groupmaker" onNavigate={onNavigate} />
+      <main className="gm-main workspace-main">
+        <section className="workspace-heading">
+          <div>
+            <h1>Group Maker</h1>
+            <p>Build balanced groups from your class roster.</p>
+          </div>
         </section>
 
         {!selectedClassId ? (
           <section className="gm-class-picker">
-            <h2>Pick a class</h2>
-            {classes.length === 0 ? (
-              <div className="empty-hint">No classes yet. Create one in My Classes first.</div>
-            ) : (
-              <div className="gm-class-grid">
-                {classes.map((cls) => (
-                  <button key={cls.id} data-testid={`gm-class-card-${cls.id}`} className="gm-class-card" onClick={() => setSelectedClassId(cls.id)}>
-                    <span className="row-kicker">{layoutLabel(cls.layout).toUpperCase()}</span>
-                    <h3>{cls.name}</h3>
-                    <span className="gm-class-go">Select →</span>
-                  </button>
-                ))}
+            {classes === null ? (
+              <div className="loading-text" role="status">Loading classes…</div>
+            ) : classes.length === 0 ? (
+              <div className="workspace-empty">
+                <span className="workspace-icon" aria-hidden="true"><Users size={28} strokeWidth={1.6} /></span>
+                <div><h2>No classes yet</h2><p>Create a class and add students to start making groups.</p></div>
+                <button className="text-button outlined" onClick={() => onNavigate("hub")}>Go to My classes <ArrowRight size={16} aria-hidden="true" /></button>
               </div>
+            ) : (
+              <>
+                <h2>Pick a class</h2>
+                <div className="gm-class-grid">
+                  {classes.map((cls) => (
+                    <button key={cls.id} data-testid={`gm-class-card-${cls.id}`} className="gm-class-card" onClick={() => setSelectedClassId(cls.id)}>
+                      <span className="workspace-icon" aria-hidden="true"><LayoutGrid size={21} strokeWidth={1.6} /></span>
+                      <span className="gm-class-card-copy"><strong>{cls.name}</strong><small>{layoutLabel(cls.layout)}</small></span>
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <button className="workspace-back" onClick={() => onNavigate("hub")}><ArrowLeft size={15} aria-hidden="true" /> Go to My classes</button>
+              </>
             )}
-            <button className="text-button outlined" style={{ marginTop: 16 }} onClick={() => onNavigate("hub")}>Go to My Classes →</button>
           </section>
         ) : loading ? (
           <div className="loading-text">Loading students…</div>
         ) : (
           <div className="gm-workspace">
             <div className="gm-controls">
-              <button className="ghost-pill" onClick={() => { setSelectedClassId(null); setArrangements([]); }}>← Change class</button>
               <div className="gm-class-info">
-                <span className="section-kicker">CLASS</span>
                 <h2>{selectedClass?.name || "Untitled"}</h2>
+                <button className="workspace-back" onClick={() => { setSelectedClassId(null); setArrangements([]); }}><ArrowLeft size={15} aria-hidden="true" /> Change class</button>
               </div>
-              <div className="gm-size-control">
-                <label className="field-label">Group size</label>
+              <fieldset className="gm-size-control">
+                <legend className="field-label">Group size</legend>
                 <div className="gm-size-buttons">
                   {[2, 3, 4, 5, 6].map((n) => (
-                    <button key={n} data-testid={`gm-size-${n}`} className={groupSize === n ? "selected" : ""} onClick={() => setGroupSize(n)}>{n}</button>
+                    <button key={n} data-testid={`gm-size-${n}`} aria-pressed={groupSize === n} className={groupSize === n ? "selected" : ""} onClick={() => setGroupSize(n)}>{n}</button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
               <button className="text-button filled" data-testid="gm-generate-btn" onClick={handleGenerate} disabled={students.length < 2}>
-                Generate groups →
+                Generate groups <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
+
+            {students.length < 2 && <p className="workspace-inline-note">Add at least two students in class setup to generate groups.</p>}
 
             {arrangements.length > 0 && (
               <div className="gm-results">
@@ -136,6 +152,7 @@ export function GroupMaker({ onNavigate, classId }: { onNavigate: (page: Page, c
                     <button
                       key={a.id}
                       data-testid={`gm-candidate-${a.name.replace(" ", "-")}`}
+                      aria-pressed={a.id === selectedId}
                       className={`gm-candidate ${a.id === selectedId ? "selected" : ""}`}
                       onClick={() => setSelectedId(a.id)}
                     >
