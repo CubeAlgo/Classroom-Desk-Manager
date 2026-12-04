@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
-import { ArrowRight, LayoutGrid, Plus, School, Trash2 } from "lucide-react";
-import { fetchClasses, createClass, deleteClass, type ClassRow, type LayoutType, type TeacherDeskPosition } from "../db";
+import { useEffect, useState } from "react";
+import { ArrowRight, Ellipsis, Plus, Settings2, Trash2, Users } from "lucide-react";
+import { fetchClasses, fetchStudentCount, createClass, deleteClass, type ClassRow, type LayoutType, type TeacherDeskPosition } from "../db";
 import type { Page } from "../App";
 import { SiteHeader } from "./Tools";
-import { LAYOUTS, layoutLabel } from "../lib";
+import { LAYOUTS, layoutLabel, layoutSize } from "../lib";
 
 function OptionCard({ selected, title, desc, seats, onClick, testid }: {
   selected: boolean;
@@ -84,20 +84,97 @@ function CreateClassCard({ onCancel, onCreated }: { onCancel: () => void; onCrea
   );
 }
 
+function ClassCard({ cls, index, count, onNavigate, onDelete }: {
+  cls: ClassRow;
+  index: number;
+  count?: number;
+  onNavigate: (page: Page, classId?: string) => void;
+  onDelete: () => void;
+}) {
+  const seats = layoutSize(cls.layout);
+
+  return (
+    <article className="class-list-row" data-testid={`class-row-${index}`}>
+      <div className="class-thumbnail" data-seats={seats} data-teacher-desk={cls.teacher_desk_position} aria-hidden="true">
+        <span className="class-thumbnail-board" />
+        <span className="class-thumbnail-teacher" />
+        <span className="class-thumbnail-desks">
+          {Array.from({ length: seats > 2 ? 4 : 9 }, (_, desk) => (
+            <span key={desk}>{Array.from({ length: seats === 2 ? 2 : 1 }, (_, seat) => <i key={seat} />)}</span>
+          ))}
+        </span>
+      </div>
+      <div className="class-row-copy">
+        <h2>{cls.name}</h2>
+        <p>{count !== undefined && `${count} ${count === 1 ? "student" : "students"} · `}{layoutLabel(cls.layout)} · {cls.teacher_desk_position === "back" ? "Desk at back" : "Desk at front"}</p>
+        <div className="class-row-actions">
+          <button className="text-button filled" data-testid={`class-arrange-btn-${index}`} onClick={() => onNavigate("planner", cls.id)}>
+            Arrange room <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <details className="class-options"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary aria-label={`Options for ${cls.name}`}><Ellipsis size={20} aria-hidden="true" /></summary>
+            <div className="workspace-menu-panel">
+              <button data-testid={`class-edit-btn-${index}`} onClick={() => onNavigate("setup", cls.id)}><Settings2 aria-hidden="true" /> Edit setup</button>
+              <button onClick={() => onNavigate("groupmaker", cls.id)}><Users aria-hidden="true" /> Group Maker</button>
+              <button className="class-options-delete" data-testid={`class-delete-btn-${index}`} onClick={(event) => {
+                const options = event.currentTarget.closest("details");
+                if (options) {
+                  options.open = false;
+                  options.querySelector("summary")?.focus();
+                }
+                if (window.confirm(`Delete “${cls.name}”?`)) onDelete();
+              }}><Trash2 aria-hidden="true" /> Delete class</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string) => void }) {
   const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
-  const load = useCallback(async () => { try { setClasses(await fetchClasses()); } catch (error) { console.error(error); } finally { setLoading(false); } }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    fetchClasses().then((rows) => {
+      if (!active) return;
+      setClasses(rows);
+      setLoading(false);
+      for (const { id } of rows) {
+        fetchStudentCount(id).then((count) => {
+          if (active) setCounts((current) => ({ ...current, [id]: count }));
+        }).catch(console.error);
+      }
+    }).catch((error) => {
+      console.error(error);
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
   const handleDelete = async (id: string) => { try { await deleteClass(id); setClasses((current) => current.filter((item) => item.id !== id)); } catch (error) { console.error(error); } };
 
   return (
-    <div className="site-shell workspace-shell">
+    <div className="site-shell workspace-shell workspace-scene">
       <SiteHeader active="classes" onNavigate={onNavigate} />
       <main className="classes-main workspace-main">
         <section className="workspace-heading">
-          <h1>My classes</h1>
+          <div>
+            <h1>Your classes.</h1>
+            <p>Choose a classroom to arrange, manage, and organize.</p>
+          </div>
           {!creating && <button className="text-button filled" data-testid="new-class-btn" onClick={() => setCreating(true)}>
             <Plus size={17} aria-hidden="true" /> New class
           </button>}
@@ -105,38 +182,18 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
 
         {creating && <CreateClassCard onCancel={() => setCreating(false)} onCreated={(cls) => { setCreating(false); onNavigate("setup", cls.id); }} />}
 
-        {loading ? <div className="hub-loading" role="status">Loading your classes…</div> : classes.length === 0 ? !creating && (
-          <section className="workspace-empty">
-            <span className="workspace-icon" aria-hidden="true"><School size={28} strokeWidth={1.6} /></span>
-            <div>
-              <h2>No classes yet</h2>
-              <p>Create a class to add your students and start a seating plan.</p>
-            </div>
-            <button className="text-button outlined" data-testid="create-first-class-btn" onClick={() => setCreating(true)}>
-              Create your first class <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </section>
-        ) : (
+        {loading ? <div className="hub-loading" role="status">Loading your classes…</div> : (
           <div className="class-list">
             {classes.map((cls, index) => (
-              <article className="class-list-row" key={cls.id} data-testid={`class-row-${index}`}>
-                <span className="workspace-icon" aria-hidden="true"><LayoutGrid size={21} strokeWidth={1.6} /></span>
-                <div className="class-row-copy">
-                  <h2>{cls.name}</h2>
-                  <p>{layoutLabel(cls.layout)} · {cls.teacher_desk_position === "back" ? "Teacher desk at back" : "Teacher desk at front"}</p>
-                </div>
-                <div className="class-row-actions">
-                  <button className="text-button outlined" data-testid={`class-edit-btn-${index}`} onClick={() => onNavigate("setup", cls.id)}>Edit setup</button>
-                  <button className="text-button filled" data-testid={`class-arrange-btn-${index}`} onClick={() => onNavigate("planner", cls.id)}>
-                    Arrange room <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                  <button className="row-link" onClick={() => onNavigate("groupmaker", cls.id)}>Group Maker</button>
-                  <button className="delete-inline" data-testid={`class-delete-btn-${index}`} onClick={() => handleDelete(cls.id)} aria-label={`Delete ${cls.name}`}>
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
+              <ClassCard key={cls.id} cls={cls} index={index} count={counts[cls.id]} onNavigate={onNavigate} onDelete={() => handleDelete(cls.id)} />
             ))}
+            {!creating && (
+              <button className="class-add-card" data-testid="create-first-class-btn" onClick={() => setCreating(true)}>
+                <span className="class-add-icon"><Plus size={22} aria-hidden="true" /></span>
+                <strong>New class</strong>
+                <span>{classes.length ? "Add another classroom" : "Add your first classroom"}</span>
+              </button>
+            )}
           </div>
         )}
       </main>

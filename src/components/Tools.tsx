@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { musicController } from "../music";
 import { supabase } from "../supabase";
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, GraduationCap, House, Mail, Menu, X, School, UserPlus, Settings2, LayoutGrid, Move, Save, Users, Copy, Pause, Play } from "lucide-react";
 import type { Page } from "../App";
 import "../home.css";
 
@@ -134,7 +135,15 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigate = (page: Page) => {
     setMenuOpen(false);
+    if (active) menuButton.current?.focus();
     onNavigate(page);
+  };
+
+  const openHomeSection = (section: "how-to" | "contact") => {
+    flushSync(() => navigate("tools"));
+    const target = document.getElementById(section);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView();
   };
 
   return (
@@ -150,14 +159,19 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
           }
         }}
       >
-        <button ref={menuButton} className="home-menu-toggle" aria-expanded={menuOpen} aria-controls="deskly-navigation" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menu
+        <button ref={menuButton} className="home-menu-toggle" aria-label={active ? "Menu" : undefined} aria-expanded={menuOpen} aria-controls="deskly-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}{!active && " Menu"}
         </button>
-        <nav className="home-menu-links" id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
-          {active && <button onClick={() => navigate("tools")}>Home <ArrowRight size={16} aria-hidden="true" /></button>}
-          <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
-          <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
-          {!active && <>
+        <nav className={active ? "home-menu-links workspace-menu-panel" : "home-menu-links"} id="deskly-navigation" aria-label="Main navigation" hidden={!menuOpen}>
+          {active ? <>
+            <button onClick={() => navigate("tools")}><House aria-hidden="true" /> Home</button>
+            <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}><GraduationCap aria-hidden="true" /> My Classes</button>
+            <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}><Users aria-hidden="true" /> Group Maker</button>
+            <button onClick={() => openHomeSection("how-to")}><BookOpen aria-hidden="true" /> How It Works</button>
+            <button onClick={() => openHomeSection("contact")}><Mail aria-hidden="true" /> Contact</button>
+          </> : <>
+            <button data-testid="nav-classes-btn" onClick={() => navigate("hub")}>My classes <ArrowRight size={16} aria-hidden="true" /></button>
+            <button onClick={() => navigate("groupmaker")}>Group Maker <ArrowRight size={16} aria-hidden="true" /></button>
             <a href="#how-to" onClick={() => setMenuOpen(false)}>How it works <ArrowDown size={16} aria-hidden="true" /></a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact <ArrowDown size={16} aria-hidden="true" /></a>
           </>}

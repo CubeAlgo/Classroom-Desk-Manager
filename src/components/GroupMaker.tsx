@@ -85,7 +85,7 @@ export function GroupMaker({ onNavigate, classId }: { onNavigate: (page: Page, c
   const selectedClass = classes?.find((c) => c.id === selectedClassId);
 
   return (
-    <div className="site-shell workspace-shell">
+    <div className="site-shell workspace-shell workspace-scene">
       <SiteHeader active="groupmaker" onNavigate={onNavigate} />
       <main className="gm-main workspace-main">
         <section className="workspace-heading">

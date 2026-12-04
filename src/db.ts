@@ -89,6 +89,13 @@ export async function deleteClass(id: string): Promise<void> {
 
 // ── Students ─────────────────────────────────────────────────────
 
+export async function fetchStudentCount(classId: string): Promise<number> {
+  if (!supabase) return local.list("students", (row) => row.class_id === classId).length;
+  const { count, error } = await supabase.from("students").select("id", { count: "exact", head: true }).eq("class_id", classId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function fetchStudents(classId: string): Promise<StudentRow[]> {
   if (!supabase) {
     return (local.list("students", (r) => r.class_id === classId) as unknown as StudentRow[]).sort((a, b) => a.sort_order - b.sort_order);
