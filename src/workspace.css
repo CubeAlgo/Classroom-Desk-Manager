@@ -198,7 +198,7 @@
 
 .workspace-main .class-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 1.55vw, 22px);
   margin: 0;
 }
@@ -212,7 +212,7 @@
   box-shadow: 0 7px 21px #483b2410;
 }
 .workspace-main .class-list-row {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  grid-template-columns: minmax(0, clamp(160px, 22vw, 260px)) minmax(0, 1fr);
   gap: clamp(12px, 1.65vw, 24px);
 }
 .workspace-main .class-list-row + .class-list-row { margin-top: 0; }
@@ -459,7 +459,6 @@
 }
 
 @media (max-width: 760px) {
-  .workspace-main .class-list { grid-template-columns: minmax(0, 1fr); }
   .workspace-scene {
     background-image:
       linear-gradient(180deg, #fff2dfaa 0%, #f7f1e4f2 68%, var(--home-cream) 100%),
