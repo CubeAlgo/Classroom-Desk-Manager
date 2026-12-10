@@ -167,7 +167,7 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 @media (max-width: 1100px) { .planner-info-row { grid-template-columns: 1fr; } }
 
 /* ── v12: use the full width, bigger type ─────────────────── */
-.home-main, .classes-main, .gm-main { max-width: min(1880px, 97vw); padding-left: 28px; padding-right: 28px; }
+.home-main, .gm-main { max-width: min(1880px, 97vw); padding-left: 28px; padding-right: 28px; }
 .home-hero { grid-template-columns: 1fr 1.15fr; gap: 72px; }
 .home-hero h1 { font-size: clamp(52px, 6vw, 92px); }
 .home-hero-copy > p { font-size: 22px; max-width: 560px; }
@@ -181,14 +181,7 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 .howto-card p { font-size: 14px; }
 
 .page-title-kicker { font-size: 18px; }
-.classes-heading h1 { font-size: 34px; }
-.class-list { gap: 14px; }
-.class-list-row { padding: 26px 30px; border-radius: 18px; }
-.class-row-copy h2 { font-size: 28px; }
 .row-kicker { font-size: 11px; }
-.class-row-copy p { font-size: 14px; }
-.class-row-actions .text-button { padding: 12px 20px; font-size: 14px; }
-.row-number { font-size: 18px; }
 
 .gm-intro h1 { font-size: 56px; }
 .gm-controls { align-items: center; padding: 26px 30px; gap: 28px; }
