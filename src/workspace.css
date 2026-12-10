@@ -96,7 +96,7 @@
   letter-spacing: -.055em;
 }
 .workspace-scene .workspace-heading p { max-width: 48ch; font-size: clamp(15px, 1.55vw, 19px); }
-.workspace-scene .workspace-main .text-button { min-height: 45px; border-radius: 12px; }
+:is(.workspace-scene, .classes-scene) .workspace-main .text-button { min-height: 45px; border-radius: 12px; }
 
 .workspace-shell :is(.setup-main, .classes-main, .gm-main).workspace-main {
   display: block;
@@ -124,8 +124,6 @@
   padding-bottom: 24px;
   border-bottom: 1px solid var(--workspace-line);
 }
-
-.classes-main .workspace-heading { align-items: center; }
 
 .workspace-heading > div { min-width: 0; }
 
@@ -494,25 +492,32 @@
   .workspace-main .roster-avatar { display: none; }
 }
 
-.workspace-scene.classes-scene {
-  --classes-scene-height: 670px;
-  position: relative;
-  isolation: isolate;
+.workspace-shell.classes-scene {
   min-height: 100dvh;
-  background: var(--home-cream);
+  background:
+    radial-gradient(ellipse 78% clamp(360px, 68vh, 720px) at 113% -105px,
+      #e0e7d5 0 78%, #e9ebdb 78.4% 91%, #f0eddf 91.4% 100%, transparent 100.4%),
+    radial-gradient(ellipse 75% clamp(180px, 36vh, 390px) at 105% calc(100% + 50px),
+      #e4e9d8 0 80%, #edf0e2 80.5% 94%, transparent 94.5%),
+    linear-gradient(135deg, #fcf7e9, #f8f3e7 52%, #faf6ed);
 }
 
-.classes-scene::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: min(var(--classes-scene-height), 100%);
-  background:
-    linear-gradient(180deg, transparent 30%, var(--home-cream)),
-    linear-gradient(90deg, #fff1dce8 0%, #fff1dce0 31%, #f7eed585 61%, #f7eed536),
-    url("./assets/classroom-sunset.webp") center top / max(1250px, 100%) auto no-repeat;
-  pointer-events: none;
+.classes-scene .workspace-heading {
+  display: block;
+  margin-bottom: clamp(22px, 3.2vw, 40px);
+  padding-bottom: 0;
+  border: 0;
+}
+
+.classes-scene .workspace-heading h1 {
+  font: 700 clamp(38px, 5vw, 66px)/1.08 Georgia, serif;
+  letter-spacing: -.045em;
+}
+
+.classes-scene .workspace-heading p {
+  margin-top: 10px;
+  color: #374d41;
+  font-size: clamp(16px, 1.35vw, 19px);
 }
 
 .workspace-main .class-list-row.is-dragging { opacity: .55; }
@@ -538,12 +543,3 @@
 .class-reorder button:hover:not([aria-disabled="true"]) { background: var(--workspace-tint); }
 .class-reorder button[aria-disabled="true"] { opacity: .4; cursor: default; }
 .class-order-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-@media (max-width: 760px) {
-  .workspace-scene.classes-scene { --classes-scene-height: 450px; }
-  .classes-scene::before {
-    background:
-      linear-gradient(180deg, #fff2dfaa, #f7f1e4f2 68%, var(--home-cream)),
-      url("./assets/classroom-sunset.webp") center top / auto var(--classes-scene-height) no-repeat;
-  }
-}

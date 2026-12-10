@@ -230,12 +230,12 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
   const handleDelete = async (id: string) => { try { await deleteClass(id); setClasses((current) => current.filter((item) => item.id !== id)); } catch (error) { console.error(error); } };
 
   return (
-    <div className="site-shell workspace-shell workspace-scene classes-scene">
+    <div className="site-shell workspace-shell classes-scene">
       <SiteHeader active="classes" onNavigate={onNavigate} />
       <main className="classes-main workspace-main">
         <section className="workspace-heading">
           <h1>Your classes.</h1>
-          <p>Choose a classroom to arrange, manage, and organize.</p>
+          <p>Manage your classrooms and seating arrangements.</p>
         </section>
         {creating && (
           <CreateClassCard
