@@ -1,12 +1,11 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { fetchStudents, fetchConstraints, type ConstraintRow, type ClassRow, type StudentRow, updateClass } from "../db";
 import { fromRow, generateArrangements, rescoreGroups, getCapacities, type Student, type Constraint, type Arrangement, type LayoutType } from "../engine";
-import { VIS_COLORS, BEH_COLORS } from "../lib";
+import { VIS_COLORS, BEH_COLORS, cleanStudentName, layoutSize } from "../lib";
 import type { Page } from "../App";
 import { SiteHeader } from "./Tools";
 import { parseAvatar } from "./KidAvatar";
 import { RoomViewport } from "./RoomViewport";
-import { layoutSize } from "../lib";
 import { getRoomLayout, saveRoomLayout, listPlans, savePlan, deletePlan, updatePlan, type SavedPlan } from "../plans";
 
 interface DeskPosition { x: number; y: number; }
@@ -18,7 +17,7 @@ const ROOM_W = 1200;
 const GAP_X = 36;
 const GAP_Y = 44;
 const FOOTPRINTS: Record<number, { w: number; h: number }> = {
-  1: { w: 110, h: 104 }, 2: { w: 200, h: 104 }, 3: { w: 270, h: 150 }, 4: { w: 270, h: 150 }, 5: { w: 270, h: 200 },
+  1: { w: 110, h: 128 }, 2: { w: 200, h: 128 }, 3: { w: 270, h: 174 }, 4: { w: 270, h: 174 }, 5: { w: 270, h: 238 },
 };
 
 export function Planner({
@@ -427,7 +426,7 @@ export function Meter({ label, value }: { label: string; value: number }) {
 let dragSource: { group: number; seat: number } | null = null;
 
 export const shortName = (name: string) => {
-  const parts = (name || "?").trim().split(/\s+/);
+  const parts = (cleanStudentName(name) || "?").split(/\s+/);
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
 };
 
@@ -435,14 +434,14 @@ function conflictPairs(groups: Student[][], constraints: Constraint[]) {
   const where = new Map<string, Student & { gi: number }>();
   groups.forEach((g, gi) => g.forEach((s) => where.set(s.id, { ...s, gi })));
   return constraints.filter((c) => c.strength === "hard" && where.get(c.aId) && where.get(c.aId)?.gi === where.get(c.bId)?.gi)
-    .map((c) => `${shortName(where.get(c.aId)!.name)} & ${shortName(where.get(c.bId)!.name)}`);
+    .map((c) => `${cleanStudentName(where.get(c.aId)!.name)} & ${cleanStudentName(where.get(c.bId)!.name)}`);
 }
 
 function KeyPanel({ locked, conflicts }: { locked: Student[]; conflicts: string[] }) {
   return (
     <section className="right-panel key-panel" data-testid="planner-key-panel">
       <div className="right-panel-head"><h3>Room key</h3></div>
-      <div className="key-row"><b>Locked in place</b><span data-testid="key-locked">{locked.length ? locked.map((s) => shortName(s.name)).join(", ") : "None — click a seat to lock"}</span></div>
+      <div className="key-row"><b>Locked in place</b><span data-testid="key-locked">{locked.length ? locked.map((s) => cleanStudentName(s.name)).join(", ") : "None — click a seat to lock"}</span></div>
       <div className="key-row"><b>Must-apart conflicts</b><span data-testid="key-conflicts" className={conflicts.length ? "bad" : "good"}>{conflicts.length ? conflicts.join(" · ") : "None"}</span></div>
       <ul className="key-legend">
         <li><i className="k-lock" /> Locked</li><li><i className="k-hard" /> Must apart</li><li><i className="k-soft" /> Prefer apart</li>
@@ -597,6 +596,7 @@ function DraggableTableGroup({
     const isLocked = lockedIds.has(student.id);
     const conflict = conflictMap.get(student.id);
     const tint = parseAvatar(student.avatar).color;
+    const name = cleanStudentName(student.name) || "?";
     return (
       <div
         key={student.id}
@@ -613,7 +613,7 @@ function DraggableTableGroup({
         style={seatDragOver === si ? { outline: "2px dashed #3a8c5c", outlineOffset: "2px" } : undefined}
       >
         <div className="seat-inner">
-          <span className="seat-name" title={student.name}>{shortName(student.name)}</span>
+          <span className="seat-name">{name}</span>
           <div className="seat-badges">
             <span className="badge" style={{ background: VIS_COLORS[student.visibility] + "20", color: VIS_COLORS[student.visibility] }} title={`Visibility: ${student.visibility}`}>V</span>
             <span className="badge" style={{ background: BEH_COLORS[student.behavior] + "20", color: BEH_COLORS[student.behavior] }} title={`Behavior: ${student.behavior}`}>B</span>
@@ -659,7 +659,7 @@ function DraggableTableGroup({
         ) : (
           <>
             <div className="seats-container group-col">{group.slice(0, topCount).map((s, i) => renderSeat(s, i))}</div>
-            <div className="table-surface group-surface vertical" style={{ height: Math.max(topCount, 2) * 50 }}><span className="table-surface-label">{label}</span></div>
+            <div className="table-surface group-surface vertical" />
             <div className="seats-container group-col">{group.slice(topCount).map((s, i) => renderSeat(s, topCount + i))}</div>
           </>
         )}

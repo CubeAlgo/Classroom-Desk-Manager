@@ -9,7 +9,7 @@ import type { Page } from "../App";
 import { SiteHeader } from "./Tools";
 import { StudentSettings, GearIcon } from "./StudentSettings";
 import { KidAvatar } from "./KidAvatar";
-import { LAYOUTS } from "../lib";
+import { LAYOUTS, cleanStudentName } from "../lib";
 
 const CLIP = "desk-planner-clipboard";
 type ClipStudent = StudentPatch & { key: string; name: string };
@@ -83,11 +83,11 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   }, [name, layout, deskPos, classData, classId, onClassUpdated]);
 
   const addNames = async (names: string[]) => {
-    const taken = new Set(students.map((s) => s.name.trim().toLowerCase()));
+    const taken = new Set(students.map((s) => cleanStudentName(s.name).toLowerCase()));
     const clean: string[] = [];
     const dupes: string[] = [];
     for (const raw of names) {
-      const n = raw.trim();
+      const n = cleanStudentName(raw);
       if (!n) continue;
       if (taken.has(n.toLowerCase())) { dupes.push(n); continue; }
       taken.add(n.toLowerCase());
@@ -103,7 +103,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   };
 
   const nextDefaultName = () => {
-    const taken = new Set(students.map((s) => s.name.trim().toLowerCase()));
+    const taken = new Set(students.map((s) => cleanStudentName(s.name).toLowerCase()));
     let n = students.length + 1;
     while (taken.has(`student ${n}`)) n++;
     return `Student ${n}`;
@@ -120,7 +120,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   };
 
   const isDuplicate = (id: string, name: string) =>
-    students.some((s) => s.id !== id && s.name.trim().toLowerCase() === name.trim().toLowerCase());
+    students.some((s) => s.id !== id && cleanStudentName(s.name).toLowerCase() === cleanStudentName(name).toLowerCase());
 
   const handleUpdateStudent = async (id: string, patch: StudentPatch) => {
     setStudents((prev) => prev.map((s) => s.id === id ? { ...s, ...patch } : s));

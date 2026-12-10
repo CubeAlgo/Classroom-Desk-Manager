@@ -1,5 +1,9 @@
 import type { Level, LayoutType } from "./db";
 
+export function cleanStudentName(name: string) {
+  return name.trim().replace(/^(?:[•◦‣∙●▪▫‧·]\s*|[-*–—]\s+)+/u, "").trim();
+}
+
 // Visibility: low = needs front row (concern) = red, high = fine anywhere = green
 export const VIS_COLORS: Record<Level, string> = {
   low:    "#d04a4a",
