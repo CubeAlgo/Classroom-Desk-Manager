@@ -469,6 +469,55 @@ a { color: inherit; }
 .class-options-menu button:hover { background: var(--p-50); }
 .class-options-menu .class-options-delete { color: #a63333; }
 
+.class-thumbnail {
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
+  min-height: 102px;
+  border: 1px solid #dcd5be;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #faf2dd, #e1e4ce);
+}
+.class-thumbnail-board {
+  position: absolute;
+  inset: 8% 30% auto;
+  height: 8%;
+  border-radius: 2px;
+  background: #486353;
+}
+.class-thumbnail-teacher {
+  position: absolute;
+  inset: 20% auto auto 10%;
+  width: 14%;
+  height: 11%;
+  border-radius: 2px;
+  background: #967e62;
+  box-shadow: 0 2px #74634e;
+}
+.class-thumbnail[data-teacher-desk="back"] .class-thumbnail-teacher { top: auto; bottom: 8%; }
+.class-thumbnail-desks {
+  position: absolute;
+  inset: 35% 12% 21%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  place-items: center;
+  gap: 5px;
+}
+.class-thumbnail-desks span { display: flex; justify-content: center; gap: 2px; width: 100%; }
+.class-thumbnail-desks i {
+  width: 65%;
+  height: clamp(6px, .75vw, 12px);
+  background: #90aa8b;
+  border-radius: 2px;
+  box-shadow: 0 2px #647b62;
+}
+.class-thumbnail[data-seats="2"] i { width: 40%; }
+.class-thumbnail:is([data-seats="3"], [data-seats="4"], [data-seats="5"]) .class-thumbnail-desks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inset-inline: 21%;
+}
+.class-thumbnail:is([data-seats="3"], [data-seats="4"], [data-seats="5"]) i { width: auto; height: clamp(13px, 1.6vw, 23px); aspect-ratio: 1; border-radius: 50%; }
+
 .new-class-tile {
   position: relative;
   display: grid;
