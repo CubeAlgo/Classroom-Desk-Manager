@@ -230,10 +230,10 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
   const handleDelete = async (id: string) => { try { await deleteClass(id); setClasses((current) => current.filter((item) => item.id !== id)); } catch (error) { console.error(error); } };
 
   return (
-    <div className="site-shell classes-shell">
+    <div className="site-shell workspace-shell workspace-scene classes-scene">
       <SiteHeader active="classes" onNavigate={onNavigate} />
-      <main className="classes-main">
-        <section className="classes-heading">
+      <main className="classes-main workspace-main">
+        <section className="workspace-heading">
           <h1>Your classes.</h1>
           <p>Choose a classroom to arrange, manage, and organize.</p>
         </section>
@@ -295,8 +295,8 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
               />
             ))}
             {!creating && (
-              <button ref={newClassTile} className="new-class-tile" data-testid="new-class-btn" onClick={() => setCreating(true)}>
-                <span className="new-class-icon"><Plus size={22} aria-hidden="true" /></span>
+              <button ref={newClassTile} className="class-add-card" data-testid="new-class-btn" onClick={() => setCreating(true)}>
+                <span className="class-add-icon"><Plus size={22} aria-hidden="true" /></span>
                 <strong>New class</strong>
                 <span>{classes.length ? "Add another classroom" : "Add your first classroom"}</span>
               </button>

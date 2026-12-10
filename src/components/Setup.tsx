@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   fetchStudents, createStudent, updateStudent, deleteStudent,
   fetchConstraints, createConstraint, updateConstraint, deleteConstraint,
@@ -222,48 +223,55 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   const active = students.find((s) => s.id === settingsId) || null;
 
   return (
-    <div className="page">
+    <div className="page workspace-shell">
       <SiteHeader active="classes" onNavigate={onNavigate} />
-      <div className="setup-nav">
-        <button className="back-btn" data-testid="setup-back-btn" onClick={() => onNavigate("hub")}>← All classes</button>
-        <button className="text-button filled map-cta" data-testid="setup-review-map-btn" onClick={() => onNavigate("planner", classId)} disabled={students.length === 0} title={students.length === 0 ? "Add students first" : ""}><span className="map-cta-copy"><b>See seating arrangements</b><small>{students.length === 0 ? "Add students first" : `${students.length} students · 5 options ready`}</small></span><span className="map-cta-arrow">→</span></button>
-      </div>
+      <main className="setup-main workspace-main">
+        <section className="workspace-heading">
+          <div>
+            <button className="workspace-back" data-testid="setup-back-btn" onClick={() => onNavigate("hub")}><ArrowLeft size={15} aria-hidden="true" /> All classes</button>
+            <h1>{name.trim() || "Class setup"}</h1>
+          </div>
+          <button className="text-button filled map-cta" data-testid="setup-review-map-btn" onClick={() => onNavigate("planner", classId)}
+            disabled={students.length === 0} title={students.length === 0 ? "Add students first" : undefined}>
+            <span className="map-cta-copy"><b>See seating arrangements</b><small>{students.length === 0 ? "Add students first" : "Compare five seating options"}</small></span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </button>
+        </section>
 
-      <main className="setup-main">
-        <section className="panel class-details" data-testid="class-details-panel">
-          <div className="class-details-field">
-            <label className="field-label">Class name</label>
-            <input className="text-input" data-testid="class-name-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Class name" />
-          </div>
-          <div className="class-details-field">
-            <label className="field-label">Seating layout</label>
-            <div className="segmented five">
-              {LAYOUTS.map((l) => (
-                <button key={l.id} data-testid={`layout-${l.id}-btn`} className={layout === l.id ? "selected" : ""} onClick={() => setLayout(l.id)} title={l.desc}>{l.short}</button>
-              ))}
+        <section className="panel setup-details" aria-labelledby="room-settings-title" data-testid="class-details-panel">
+          <h2 id="room-settings-title">Room settings</h2>
+          <div className="class-details">
+            <div className="class-details-field">
+              <label className="field-label" htmlFor="setup-class-name">Class name</label>
+              <input id="setup-class-name" className="text-input" data-testid="class-name-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Class name" />
             </div>
+            <fieldset className="class-details-field">
+              <legend className="field-label">Seating layout</legend>
+              <div className="segmented five">
+                {LAYOUTS.map((l) => (
+                  <button key={l.id} data-testid={`layout-${l.id}-btn`} aria-pressed={layout === l.id} className={layout === l.id ? "selected" : ""} onClick={() => setLayout(l.id)} title={l.desc}>{l.short}</button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="class-details-field">
+              <legend className="field-label">Teacher’s desk</legend>
+              <div className="segmented">
+                <button data-testid="desk-front-btn" aria-pressed={deskPos === "front"} className={deskPos === "front" ? "selected" : ""} onClick={() => setDeskPos("front")}>Front</button>
+                <button data-testid="desk-back-btn" aria-pressed={deskPos === "back"} className={deskPos === "back" ? "selected" : ""} onClick={() => setDeskPos("back")}>Back</button>
+              </div>
+            </fieldset>
           </div>
-          <div className="class-details-field">
-            <label className="field-label">Teacher desk</label>
-            <div className="segmented">
-              <button data-testid="desk-front-btn" className={deskPos === "front" ? "selected" : ""} onClick={() => setDeskPos("front")}>Front</button>
-              <button data-testid="desk-back-btn" className={deskPos === "back" ? "selected" : ""} onClick={() => setDeskPos("back")}>Back</button>
-            </div>
-          </div>
-          <div className="mini-stat" data-testid="student-count"><span>{students.length}</span><small>students</small></div>
         </section>
 
         <section className="panel students-panel">
           <div className="panel-heading">
-            <div>
-              <span className="eyebrow">ROSTER</span>
-              <h2>Students</h2>
-              <p>Add your students here. Tap the <GearIcon size={12} /> next to a name to set visibility, behaviour, near-teacher and who to keep apart or together.</p>
-            </div>
+            <h2>Students</h2>
+            <span className="workspace-count" data-testid="student-count">{students.length} {students.length === 1 ? "student" : "students"}</span>
+            <p>Use the <GearIcon size={14} /> beside a name to set seating needs and preferences.</p>
           </div>
 
           <div className="add-student-bar">
-            <input className={`text-input ${newName.trim() && isDuplicate("", newName) ? "invalid" : ""}`} data-testid="add-student-input" value={newName} placeholder="Type a student's name and press Enter"
+            <input className={`text-input ${newName.trim() && isDuplicate("", newName) ? "invalid" : ""}`} data-testid="add-student-input" aria-label="Student name" value={newName} placeholder="Type a student's name and press Enter"
               onChange={(e) => { setNewName(e.target.value); setAddError(""); }} onKeyDown={(e) => e.key === "Enter" && handleAddOne()} />
             <button className="text-button filled" data-testid="add-student-btn" onClick={handleAddOne} disabled={!!newName.trim() && isDuplicate("", newName)}>＋ Add student</button>
             <button className="text-button outlined" data-testid="paste-list-btn" onClick={() => setBulkOpen((v) => !v)}>Paste a list</button>
