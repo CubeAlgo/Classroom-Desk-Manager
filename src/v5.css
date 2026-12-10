@@ -66,7 +66,7 @@ kbd { font: 700 10px "Inter", sans-serif; padding: 2px 5px; border-radius: 5px; 
 .group-col { display: flex; flex-direction: column; gap: 8px; }
 .group-col .seat { width: 92px; min-width: 92px; padding: 6px 6px; }
 .group-surface.vertical { width: 58px; height: auto; min-height: 100px; align-self: stretch; border-radius: 12px; }
-.pair-seats .seat { width: 96px; }
+.pair-seats .seat { width: 96px; padding-inline: 6px; }
 .table-group-header { position: relative; justify-content: center; min-height: 18px; }
 .table-group .rotate-controls { position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: var(--shadow-sm); z-index: 3; }
 .table-group:hover .rotate-controls, .table-group.dragging-desk .rotate-controls { opacity: 1; pointer-events: auto; }

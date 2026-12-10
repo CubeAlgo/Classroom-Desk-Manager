@@ -17,7 +17,7 @@ const ROOM_W = 1200;
 const GAP_X = 36;
 const GAP_Y = 44;
 const FOOTPRINTS: Record<number, { w: number; h: number }> = {
-  1: { w: 110, h: 128 }, 2: { w: 200, h: 128 }, 3: { w: 270, h: 174 }, 4: { w: 270, h: 174 }, 5: { w: 270, h: 238 },
+  1: { w: 110, h: 144 }, 2: { w: 200, h: 144 }, 3: { w: 270, h: 190 }, 4: { w: 270, h: 190 }, 5: { w: 270, h: 270 },
 };
 
 export function Planner({
