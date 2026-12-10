@@ -522,3 +522,24 @@
 .classes-scene .class-thumbnail { height: auto; align-self: stretch; }
 .class-grip { position: absolute; top: 5px; left: 3px; color: var(--workspace-ink); }
 .class-order-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.share-arrangement {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--workspace-line, var(--line));
+  border-radius: 14px;
+  background: var(--panel);
+}
+.share-arrangement p { color: var(--text-soft); }
+.share-arrangement .field-error { color: var(--red); }
+.share-names { display: flex; align-items: center; gap: 6px; width: fit-content; }
+.share-link-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.share-link-controls button { justify-content: center; }
+.shared-room-shell { background: #f7f1e4; color: #19382e; }
+.shared-room-main { max-width: 1280px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+.shared-room-brand { display: inline-block; margin-bottom: 20px; font: 700 24px Georgia, serif; }
+.shared-room-main > p { margin: 10px 0 24px; }
+.shared-room-main .seat, .shared-room-main .teacher-desk { cursor: default; }
+.shared-room-main .seat:hover { transform: none; }

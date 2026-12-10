@@ -6,9 +6,6 @@ import { Planner } from "./components/Planner";
 import { Tools } from "./components/Tools";
 import { GroupMaker } from "./components/GroupMaker";
 import { musicController } from "./music";
-import "./App.css";
-import "./v5.css";
-import "./workspace.css";
 
 export type Page = "tools" | "hub" | "setup" | "planner" | "groupmaker";
 

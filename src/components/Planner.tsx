@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
-import { Download } from "lucide-react";
+import { Download, Link } from "lucide-react";
 import { fetchStudents, fetchConstraints, type ConstraintRow, type ClassRow, type StudentRow, updateClass } from "../db";
 import { fromRow, generateArrangements, rescoreGroups, getCapacities, type Student, type Constraint, type Arrangement, type LayoutType } from "../engine";
 import { VIS_COLORS, BEH_COLORS, cleanStudentName, layoutSize } from "../lib";
@@ -8,6 +8,8 @@ import type { Page } from "../App";
 import { SiteHeader } from "./Tools";
 import { parseAvatar } from "./KidAvatar";
 import { RoomViewport } from "./RoomViewport";
+import { RoomDiagram, ROOM_W, TableFurniture, tableLabel, type RoomSnapshot } from "./RoomDiagram";
+import { ShareArrangement } from "./ShareArrangement";
 import { getRoomLayout, saveRoomLayout, listPlans, savePlan, deletePlan, updatePlan, type SavedPlan } from "../plans";
 
 interface DeskPosition { x: number; y: number; }
@@ -15,7 +17,6 @@ interface DeskPosition { x: number; y: number; }
 // Teacher desk Y positions: top strip or bottom strip (percent of canvas)
 const TEACHER_FRONT_Y = 4;
 const TEACHER_BACK_Y = 88;
-const ROOM_W = 1200;
 const GAP_X = 36;
 const GAP_Y = 44;
 const FOOTPRINTS: Record<number, { w: number; h: number }> = {
@@ -43,6 +44,7 @@ export function Planner({
   const [deskPositions, setDeskPositions] = useState<DeskPosition[]>(savedLayout?.desks ?? []);
   const [currentRotations, setCurrentRotations] = useState<number[]>(savedLayout?.rotations ?? []);
   const [plans, setPlans] = useState<SavedPlan[]>(() => listPlans(classId));
+  const [shareRoom, setShareRoom] = useState<RoomSnapshot | null>(null);
   const [pdfPlan, setPdfPlan] = useState<SavedPlan | null>(null);
   const [pdfError, setPdfError] = useState("");
   const pdfRoom = useRef<HTMLDivElement>(null);
@@ -239,6 +241,21 @@ export function Planner({
   const flash = (msg: string) => { setNotice(msg); setTimeout(() => setNotice(""), 2600); };
   const currentLayout = () => ({ desks: currentGroups.map((_, gi) => deskPositions[gi] || buildInitialPositions(currentGroups.length)[gi]), teacher: { x: teacherDeskX, y: teacherDeskY }, rotations: currentRotations, v: 2, size });
 
+  const handleShare = () => {
+    if (shareRoom) { setShareRoom(null); return; }
+    const roomLayout = currentLayout();
+    setShareRoom({
+      size,
+      height: canvasHeight(currentGroups.length),
+      teacher: roomLayout.teacher,
+      tables: currentGroups.map((group, index) => ({
+        position: roomLayout.desks[index],
+        rotation: currentRotations[index] ?? 0,
+        seats: group.map((student) => cleanStudentName(student.name) || "Vacant"),
+      })),
+    });
+  };
+
   const handleSaveLayout = () => { saveRoomLayout(classId, currentLayout()); flash("Room layout saved — new plans will use it"); };
 
   const handleSavePlan = () => {
@@ -335,12 +352,17 @@ export function Planner({
           </button>
           {notice && <span className="planner-notice" data-testid="planner-notice">{notice}</span>}
           <button className="ghost-pill" data-testid="planner-save-layout-btn" onClick={handleSaveLayout} title="Keep this desk layout for every new plan">Save room layout</button>
+          <button type="button" className="text-button outlined" data-testid="share-arrangement-btn" aria-expanded={!!shareRoom}
+            aria-controls={shareRoom ? "share-arrangement" : undefined} onClick={handleShare} disabled={!currentGroups.some((group) => group.length)}>
+            <Link size={16} aria-hidden="true" /> Share arrangement
+          </button>
           <button className="text-button filled" data-testid="planner-regenerate-btn" onClick={doGenerate}>Regenerate</button>
         </div>
       </div>
 
       <div className="planner-body">
         <div className="planner-canvas-col">
+          {shareRoom && <ShareArrangement room={shareRoom} />}
           <RoomViewport width={ROOM_W} height={canvasHeight(currentGroups.length)}
             actions={<button className="text-button filled" data-testid="room-regenerate-btn" onClick={doGenerate}>Regenerate</button>}>
           <div className="board-strip">WHITEBOARD</div>
@@ -459,30 +481,16 @@ export function Planner({
       {pdfPlan && (
         <div className="plan-export-stage" aria-hidden="true">
           <div className="room-plan" ref={pdfRoom} style={{ width: ROOM_W }}>
-            <div className="board-strip">WHITEBOARD</div>
-            <div className="classroom-canvas" style={{
+            <RoomDiagram room={{
+              size: pdfSize,
               height: pdfPlan.roomHeight ?? canvasHeight(pdfPlan.groups.length, pdfFootprint, pdfAtFront),
-              minHeight: 0,
-            }}>
-              <div className="teacher-desk" style={{ left: `${pdfPlan.layout.teacher.x}%`, top: `${pdfPlan.layout.teacher.y}%` }}>Teacher's Desk</div>
-              {pdfPlan.groups.map((group, index) => {
-                const position = pdfPlan.layout.desks[index] ?? pdfPositions[index];
-                return (
-                  <div key={index} className="table-group" style={{
-                    left: `${position.x}%`,
-                    top: `${position.y}%`,
-                    transform: `rotate(${pdfPlan.rotations[index] ?? 0}deg)`,
-                  }}>
-                    <div className="table-group-header"><span className="unit-label">{tableLabel(pdfSize, index)}</span></div>
-                    <TableFurniture size={pdfSize} seats={group.map((id) => (
-                      <div key={id} className="seat">
-                        <div className="seat-inner"><span className="seat-name">{cleanStudentName(pdfNames[id] ?? "") || "Vacant"}</span></div>
-                      </div>
-                    ))} />
-                  </div>
-                );
-              })}
-            </div>
+              teacher: pdfPlan.layout.teacher,
+              tables: pdfPlan.groups.map((group, index) => ({
+                position: pdfPlan.layout.desks[index] ?? pdfPositions[index],
+                rotation: pdfPlan.rotations[index] ?? 0,
+                seats: group.map((id) => cleanStudentName(pdfNames[id] ?? "") || "Vacant"),
+              })),
+            }} />
           </div>
         </div>
       )}
@@ -570,33 +578,6 @@ function TeacherDesk({ x, y, onMove }: { x: number; y: number; onMove: (x: numbe
       title="Drag to move the teacher's desk anywhere"
     >
       <span>Teacher's Desk</span>
-    </div>
-  );
-}
-
-const tableLabel = (size: number, index: number) => `${size <= 2 ? "Desk" : "Group"} ${index + 1}`;
-
-function TableFurniture({ size, seats, tableRef, ...props }: HTMLAttributes<HTMLDivElement> & {
-  size: number;
-  seats: ReactNode[];
-  tableRef?: Ref<HTMLDivElement>;
-}) {
-  const isPair = size <= 2;
-  const leftCount = Math.ceil(seats.length / 2);
-  return (
-    <div className={`table-container ${isPair ? "pair-container" : "group-container"}`} ref={tableRef} {...props}>
-      {isPair ? (
-        <>
-          <div className={`table-surface pair-surface ${size === 1 ? "single-surface" : ""}`} />
-          <div className="seats-container pair-seats">{seats}</div>
-        </>
-      ) : (
-        <>
-          <div className="seats-container group-col">{seats.slice(0, leftCount)}</div>
-          <div className="table-surface group-surface vertical" />
-          <div className="seats-container group-col">{seats.slice(leftCount)}</div>
-        </>
-      )}
     </div>
   );
 }
