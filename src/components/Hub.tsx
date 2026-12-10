@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { ArrowRight, ChevronDown, ChevronUp, Ellipsis, GripVertical, Plus, Settings2, Trash2, Users } from "lucide-react";
 import { fetchClasses, fetchStudentCount, createClass, deleteClass, type ClassRow, type LayoutType, type TeacherDeskPosition } from "../db";
 import type { Page } from "../App";
@@ -102,15 +102,22 @@ function CreateClassCard({ onCancel, onCreated }: { onCancel: () => void; onCrea
   );
 }
 
-function ClassCard({ cls, index, count, onNavigate, onDelete, dragProps, dropProps, reorderControls }: {
+function closeClassOptions(options: HTMLDetailsElement | null) {
+  if (!options) return;
+  options.querySelector("summary")?.focus();
+  options.open = false;
+}
+
+function ClassCard({ cls, index, count, classCount, onNavigate, onDelete, onMove, dragProps, dropProps }: {
   cls: ClassRow;
   index: number;
   count?: number;
+  classCount: number;
   onNavigate: (page: Page, classId?: string) => void;
   onDelete: () => void;
+  onMove: (to: number) => void;
   dragProps?: HTMLAttributes<HTMLDivElement>;
   dropProps: HTMLAttributes<HTMLElement>;
-  reorderControls?: ReactNode;
 }) {
   const seats = layoutSize(cls.layout);
 
@@ -139,33 +146,39 @@ function ClassCard({ cls, index, count, onNavigate, onDelete, dragProps, dropPro
           <button className="text-button filled" data-testid={`class-arrange-btn-${index}`} onClick={() => onNavigate("planner", cls.id)}>
             Arrange room <ArrowRight size={16} aria-hidden="true" />
           </button>
-          <details className="class-options"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && event.currentTarget.open) {
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector("summary")?.focus();
-              }
-            }}
-          >
-            <summary aria-label={`Options for ${cls.name}`}><Ellipsis size={20} aria-hidden="true" /></summary>
-            <div className="deskly-menu-panel">
-              <button data-testid={`class-edit-btn-${index}`} onClick={() => onNavigate("setup", cls.id)}><Settings2 aria-hidden="true" /> Edit setup</button>
-              <button onClick={() => onNavigate("groupmaker", cls.id)}><Users aria-hidden="true" /> Group Maker</button>
-              <button className="class-options-delete" data-testid={`class-delete-btn-${index}`} onClick={(event) => {
-                const options = event.currentTarget.closest("details");
-                if (options) {
-                  options.open = false;
-                  options.querySelector("summary")?.focus();
-                }
-                if (window.confirm(`Delete “${cls.name}”?`)) onDelete();
-              }}><Trash2 aria-hidden="true" /> Delete class</button>
-            </div>
-          </details>
-          {reorderControls}
         </div>
+      </div>
+      <div className="class-row-options">
+        <details className="class-options"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) closeClassOptions(event.currentTarget);
+          }}
+        >
+          <summary aria-label={`Options for ${cls.name}`}><Ellipsis size={20} aria-hidden="true" /></summary>
+          <div className="deskly-menu-panel">
+            <button data-testid={`class-edit-btn-${index}`} onClick={() => onNavigate("setup", cls.id)}><Settings2 aria-hidden="true" /> Edit setup</button>
+            <button onClick={() => onNavigate("groupmaker", cls.id)}><Users aria-hidden="true" /> Group Maker</button>
+            {classCount > 1 && [
+              { label: "Move up", to: index - 1, Icon: ChevronUp },
+              { label: "Move down", to: index + 1, Icon: ChevronDown },
+            ].map(({ label, to, Icon }) => {
+              const canMove = to >= 0 && to < classCount;
+              return (
+                <button key={label} type="button" disabled={!canMove} onClick={(event) => {
+                  closeClassOptions(event.currentTarget.closest("details"));
+                  onMove(to);
+                }}><Icon aria-hidden="true" /> {label}</button>
+              );
+            })}
+            <button className="class-options-delete" data-testid={`class-delete-btn-${index}`} onClick={(event) => {
+              closeClassOptions(event.currentTarget.closest("details"));
+              if (window.confirm(`Delete “${cls.name}”?`)) onDelete();
+            }}><Trash2 aria-hidden="true" /> Delete class</button>
+          </div>
+        </details>
       </div>
     </article>
   );
@@ -180,7 +193,7 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const returnFocus = useRef(false);
-  const newClassTile = useRef<HTMLButtonElement>(null);
+  const newClassButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -202,7 +215,7 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
 
   useEffect(() => {
     if (creating || !returnFocus.current) return;
-    newClassTile.current?.focus();
+    newClassButton.current?.focus();
     returnFocus.current = false;
   }, [creating]);
 
@@ -234,8 +247,15 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
       <SiteHeader active="classes" onNavigate={onNavigate} />
       <main className="classes-main workspace-main">
         <section className="workspace-heading">
-          <h1>Your classes.</h1>
-          <p>Manage your classrooms and seating arrangements.</p>
+          <div>
+            <h1>Your classes.</h1>
+            <p>Manage your classrooms and seating arrangements.</p>
+          </div>
+          {!creating && (
+            <button ref={newClassButton} className="text-button filled new-class-button" data-testid="new-class-btn" onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden="true" /> New class
+            </button>
+          )}
         </section>
         {creating && (
           <CreateClassCard
@@ -244,15 +264,17 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
           />
         )}
         {loading ? <div className="hub-loading" role="status">Loading your classes…</div> : (
-          <div className="class-list">
+          classes.length > 0 ? <div className="class-list">
             {classes.map((cls, index) => (
               <ClassCard
                 key={cls.id}
                 cls={cls}
                 index={index}
                 count={counts[cls.id]}
+                classCount={classes.length}
                 onNavigate={onNavigate}
                 onDelete={() => handleDelete(cls.id)}
+                onMove={(to) => moveClass(cls.id, to)}
                 dropProps={{
                   className: `class-list-row ${draggedId === cls.id ? "is-dragging" : ""} ${dropTarget === cls.id ? "is-drop-target" : ""}`,
                   onDragOver: (event) => {
@@ -282,26 +304,9 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
                   },
                   onDragEnd: clearDrag,
                 } : undefined}
-                reorderControls={classes.length > 1 && (
-                  <div className="class-reorder" role="group" aria-label={`Reorder ${cls.name}`}>
-                    <button type="button" aria-label={`Move ${cls.name} earlier`} aria-disabled={index === 0} onClick={() => moveClass(cls.id, index - 1)}>
-                      <ChevronUp size={16} aria-hidden="true" />
-                    </button>
-                    <button type="button" aria-label={`Move ${cls.name} later`} aria-disabled={index === classes.length - 1} onClick={() => moveClass(cls.id, index + 1)}>
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
               />
             ))}
-            {!creating && (
-              <button ref={newClassTile} className="class-add-card" data-testid="new-class-btn" onClick={() => setCreating(true)}>
-                <span className="class-add-icon"><Plus size={22} aria-hidden="true" /></span>
-                <strong>New class</strong>
-                <span>{classes.length ? "Add another classroom" : "Add your first classroom"}</span>
-              </button>
-            )}
-          </div>
+          </div> : !creating && <p className="hub-loading">No classes yet.</p>
         )}
         <div className="class-order-status" role="status">{announcement}</div>
       </main>
