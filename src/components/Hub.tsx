@@ -108,7 +108,15 @@ function closeClassOptions(options: HTMLDetailsElement | null) {
   options.open = false;
 }
 
-function ClassCard({ cls, index, count, classCount, onNavigate, onDelete, onMove, dragProps, dropProps }: {
+function classIndexAtPointer(list: HTMLDivElement, y: number, from: number) {
+  for (let index = 0; index < list.children.length; index += 1) {
+    const { top, bottom } = list.children[index].getBoundingClientRect();
+    if (y < bottom) return y < top && from < index ? index - 1 : index;
+  }
+  return list.children.length - 1;
+}
+
+function ClassCard({ cls, index, count, classCount, onNavigate, onDelete, onMove, dragProps, className }: {
   cls: ClassRow;
   index: number;
   count?: number;
@@ -116,19 +124,18 @@ function ClassCard({ cls, index, count, classCount, onNavigate, onDelete, onMove
   onNavigate: (page: Page, classId?: string) => void;
   onDelete: () => void;
   onMove: (to: number) => void;
-  dragProps?: HTMLAttributes<HTMLDivElement>;
-  dropProps: HTMLAttributes<HTMLElement>;
+  dragProps?: HTMLAttributes<HTMLElement>;
+  className: string;
 }) {
   const seats = layoutSize(cls.layout);
 
   return (
-    <article {...dropProps} data-testid={`class-row-${index}`}>
+    <article {...dragProps} className={className} data-testid={`class-row-${index}`}>
       <div
-        className={`class-thumbnail${dragProps ? " class-drag-handle" : ""}`}
+        className="class-thumbnail"
         data-seats={seats}
         data-teacher-desk={cls.teacher_desk_position}
         aria-hidden="true"
-        {...dragProps}
       >
         {dragProps && <GripVertical className="class-grip" size={15} />}
         <span className="class-thumbnail-board" />
@@ -190,7 +197,9 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const activeDrag = useRef<string | null>(null);
+  const dragStartedOnControl = useRef(false);
   const [announcement, setAnnouncement] = useState("");
   const returnFocus = useRef(false);
   const newClassButton = useRef<HTMLButtonElement>(null);
@@ -236,10 +245,12 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
   };
 
   const clearDrag = () => {
+    activeDrag.current = null;
     setDraggedId(null);
-    setDropTarget(null);
+    setDropIndex(null);
   };
 
+  const draggedIndex = classes.findIndex((cls) => cls.id === draggedId);
   const handleDelete = async (id: string) => { try { await deleteClass(id); setClasses((current) => current.filter((item) => item.id !== id)); } catch (error) { console.error(error); } };
 
   return (
@@ -264,7 +275,30 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
           />
         )}
         {loading ? <div className="hub-loading" role="status">Loading your classes…</div> : (
-          classes.length > 0 ? <div className="class-list">
+          classes.length > 0 ? <div
+            className="class-list"
+            onDragOver={(event) => {
+              if (!activeDrag.current) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+              const from = classes.findIndex((cls) => cls.id === activeDrag.current);
+              setDropIndex(classIndexAtPointer(event.currentTarget, event.clientY, from));
+            }}
+            onDragLeave={(event) => {
+              const { relatedTarget, clientX, clientY, currentTarget } = event;
+              if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) return;
+              const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
+              if (relatedTarget === null && clientX >= left && clientX < right && clientY >= top && clientY < bottom) return;
+              setDropIndex(null);
+            }}
+            onDrop={(event) => {
+              if (!activeDrag.current) return;
+              event.preventDefault();
+              const from = classes.findIndex((cls) => cls.id === activeDrag.current);
+              moveClass(activeDrag.current, classIndexAtPointer(event.currentTarget, event.clientY, from));
+              clearDrag();
+            }}
+          >
             {classes.map((cls, index) => (
               <ClassCard
                 key={cls.id}
@@ -275,31 +309,23 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
                 onNavigate={onNavigate}
                 onDelete={() => handleDelete(cls.id)}
                 onMove={(to) => moveClass(cls.id, to)}
-                dropProps={{
-                  className: `class-list-row ${draggedId === cls.id ? "is-dragging" : ""} ${dropTarget === cls.id ? "is-drop-target" : ""}`,
-                  onDragOver: (event) => {
-                    if (!draggedId || draggedId === cls.id) return;
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = "move";
-                    setDropTarget(cls.id);
-                  },
-                  onDragLeave: (event) => {
-                    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-                    setDropTarget((target) => target === cls.id ? null : target);
-                  },
-                  onDrop: (event) => {
-                    if (!draggedId) return;
-                    event.preventDefault();
-                    moveClass(draggedId, index);
-                    clearDrag();
-                  },
-                }}
+                className={`class-list-row${draggedIndex === index ? " is-dragging" : ""}${dropIndex === index && draggedIndex >= 0 && draggedIndex !== index ? (index < draggedIndex ? " drop-before" : " drop-after") : ""}`}
                 dragProps={classes.length > 1 ? {
                   draggable: true,
-                  title: "Drag to reorder",
+                  onPointerDownCapture: (event) => {
+                    dragStartedOnControl.current = event.target instanceof Element && Boolean(event.target.closest("button, summary"));
+                  },
                   onDragStart: (event) => {
+                    if (dragStartedOnControl.current) {
+                      event.preventDefault();
+                      return;
+                    }
+                    const row = event.currentTarget;
+                    const { left, top } = row.getBoundingClientRect();
                     event.dataTransfer.effectAllowed = "move";
                     event.dataTransfer.setData("text/plain", cls.id);
+                    event.dataTransfer.setDragImage(row, event.clientX - left, event.clientY - top);
+                    activeDrag.current = cls.id;
                     setDraggedId(cls.id);
                   },
                   onDragEnd: clearDrag,

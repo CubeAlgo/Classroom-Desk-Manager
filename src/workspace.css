@@ -505,11 +505,20 @@
 }
 .classes-scene .new-class-button { flex: none; margin-inline-start: auto; }
 
-.workspace-main .class-list-row.is-dragging { opacity: .55; }
-.workspace-main .class-list-row.is-drop-target { border-color: var(--p-600); box-shadow: inset 0 0 0 1px var(--p-600); }
+.workspace-main .class-list-row[draggable="true"] { position: relative; cursor: grab; }
+.workspace-main .class-list-row[draggable="true"]:active { cursor: grabbing; }
+.workspace-main .class-list-row.is-dragging { opacity: .5; }
+.class-list-row:is(.drop-before, .drop-after)::after {
+  position: absolute;
+  inset-inline: 5px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--p-600);
+  pointer-events: none;
+  content: "";
+}
+.class-list-row.drop-before::after { top: -8px; }
+.class-list-row.drop-after::after { bottom: -8px; }
 .classes-scene .class-thumbnail { height: auto; align-self: stretch; }
-.class-drag-handle { cursor: grab; }
-.class-drag-handle:active { cursor: grabbing; }
-.class-drag-handle > * { pointer-events: none; }
 .class-grip { position: absolute; top: 5px; left: 3px; color: var(--workspace-ink); }
 .class-order-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
