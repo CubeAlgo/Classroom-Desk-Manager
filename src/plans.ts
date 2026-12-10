@@ -9,6 +9,8 @@ export interface SavedPlan {
   groups: string[][];
   rotations: number[];
   layout: RoomLayout;
+  studentNames?: Record<string, string>;
+  roomHeight?: number;
   createdAt: string;
 }
 

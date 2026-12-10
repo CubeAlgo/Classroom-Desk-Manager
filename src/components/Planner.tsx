@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { flushSync } from "react-dom";
+import { Download } from "lucide-react";
 import { fetchStudents, fetchConstraints, type ConstraintRow, type ClassRow, type StudentRow, updateClass } from "../db";
 import { fromRow, generateArrangements, rescoreGroups, getCapacities, type Student, type Constraint, type Arrangement, type LayoutType } from "../engine";
 import { VIS_COLORS, BEH_COLORS, cleanStudentName, layoutSize } from "../lib";
@@ -41,6 +43,9 @@ export function Planner({
   const [deskPositions, setDeskPositions] = useState<DeskPosition[]>(savedLayout?.desks ?? []);
   const [currentRotations, setCurrentRotations] = useState<number[]>(savedLayout?.rotations ?? []);
   const [plans, setPlans] = useState<SavedPlan[]>(() => listPlans(classId));
+  const [pdfPlan, setPdfPlan] = useState<SavedPlan | null>(null);
+  const [pdfError, setPdfError] = useState("");
+  const pdfRoom = useRef<HTMLDivElement>(null);
   const [planName, setPlanName] = useState("");
   const [planNotes, setPlanNotes] = useState("");
   const [notice, setNotice] = useState("");
@@ -87,24 +92,25 @@ export function Planner({
   const size = layoutSize(layout);
   const foot = FOOTPRINTS[size] ?? FOOTPRINTS[2];
   const canvasWidth = () => ROOM_W;
-  const gridCols = (count: number) => {
-    const max = Math.max(1, Math.floor((canvasWidth() - 40 + GAP_X) / (foot.w + GAP_X)));
+  const gridCols = (count: number, footprint = foot) => {
+    const max = Math.max(1, Math.floor((canvasWidth() - 40 + GAP_X) / (footprint.w + GAP_X)));
     return Math.max(1, Math.min(count, Math.ceil(count / Math.ceil(count / max))));
   };
-  const topPx = teacherDeskAtFront ? 96 : 36;
-  const canvasHeight = (count: number) => Math.max(560, topPx + Math.ceil(count / gridCols(count)) * (foot.h + GAP_Y) + (teacherDeskAtFront ? 40 : 110));
+  const canvasHeight = (count: number, footprint = foot, atFront = teacherDeskAtFront) =>
+    Math.max(560, (atFront ? 96 : 36) + Math.ceil(count / gridCols(count, footprint)) * (footprint.h + GAP_Y) + (atFront ? 40 : 110));
 
-  const buildInitialPositions = (count: number): DeskPosition[] => {
+  const buildInitialPositions = (count: number, footprint = foot, atFront = teacherDeskAtFront): DeskPosition[] => {
     const W = canvasWidth();
-    const cols = gridCols(count);
-    const H = canvasHeight(count);
+    const cols = gridCols(count, footprint);
+    const H = canvasHeight(count, footprint, atFront);
+    const topPx = atFront ? 96 : 36;
     const rowOffset = (row: number) => {
       const inRow = Math.min(cols, count - row * cols);
-      return (W - (inRow * foot.w + (inRow - 1) * GAP_X)) / 2;
+      return (W - (inRow * footprint.w + (inRow - 1) * GAP_X)) / 2;
     };
     return Array.from({ length: count }, (_, i) => ({
-      x: ((rowOffset(Math.floor(i / cols)) + (i % cols) * (foot.w + GAP_X)) / W) * 100,
-      y: ((topPx + Math.floor(i / cols) * (foot.h + GAP_Y)) / H) * 100,
+      x: ((rowOffset(Math.floor(i / cols)) + (i % cols) * (footprint.w + GAP_X)) / W) * 100,
+      y: ((topPx + Math.floor(i / cols) * (footprint.h + GAP_Y)) / H) * 100,
     }));
   };
 
@@ -237,13 +243,45 @@ export function Planner({
 
   const handleSavePlan = () => {
     const name = planName.trim() || `Plan ${plans.length + 1}`;
-    const plan = savePlan({ classId, name, notes: planNotes.trim(), groups: currentGroups.map((g) => g.map((st) => st.id)), rotations: currentRotations, layout: currentLayout() });
+    const plan = savePlan({
+      classId,
+      name,
+      notes: planNotes.trim(),
+      groups: currentGroups.map((g) => g.map((st) => st.id)),
+      rotations: currentRotations,
+      layout: currentLayout(),
+      studentNames: Object.fromEntries(currentGroups.flat().map((student) => [student.id, student.name])),
+      roomHeight: canvasHeight(currentGroups.length),
+    });
     saveRoomLayout(classId, plan.layout);
     setPlans((prev) => [plan, ...prev]);
     setPlanName("");
     setPlanNotes("");
     flash(`Saved "${name}"`);
   };
+
+  const handleDownloadPlan = async (plan: SavedPlan) => {
+    if (pdfPlan) return;
+    setPdfError("");
+    try {
+      flushSync(() => setPdfPlan(plan));
+      const room = pdfRoom.current;
+      if (!room) throw new Error("Missing seating plan diagram");
+      const { downloadRoomPdf } = await import("../planPdf");
+      await downloadRoomPdf(room, plan.name);
+    } catch (error) {
+      console.error(error);
+      setPdfError("Couldn’t download the PDF. Try again.");
+    } finally {
+      setPdfPlan(null);
+    }
+  };
+
+  const pdfSize = pdfPlan?.layout.size ?? size;
+  const pdfFootprint = FOOTPRINTS[pdfSize] ?? foot;
+  const pdfAtFront = pdfPlan ? pdfPlan.layout.teacher.y < 50 : teacherDeskAtFront;
+  const pdfPositions = pdfPlan ? buildInitialPositions(pdfPlan.groups.length, pdfFootprint, pdfAtFront) : [];
+  const pdfNames = pdfPlan?.studentNames ?? (pdfPlan ? Object.fromEntries(students.map((student) => [student.id, student.name])) : {});
 
   const handleLoadPlan = (p: SavedPlan) => {
     const byId = new Map(students.map((st) => [st.id, fromRow(st)]));
@@ -342,9 +380,10 @@ export function Planner({
                 <input className="text-input" data-testid="plan-name-input" value={planName} onChange={(e) => setPlanName(e.target.value)}
                   placeholder="Name this plan, e.g. Week 3" />
                 <textarea className="text-input" data-testid="plan-notes-input" rows={2} value={planNotes} onChange={(e) => setPlanNotes(e.target.value)}
-                  placeholder="Comments (optional) — e.g. for the sub, Ford needs a quiet start" />
+                  placeholder="Comments (optional)" aria-label="Comments (optional)" />
                 <button className="text-button filled" data-testid="save-plan-btn" onClick={handleSavePlan} disabled={!currentGroups.length}>Save plan</button>
               </div>
+              {pdfError && <p className="field-error" role="alert">{pdfError}</p>}
               {plans.length === 0 && <p className="muted-text">No saved plans yet.</p>}
               <div className="plan-list">
                 {plans.map((p, i) => (
@@ -353,9 +392,18 @@ export function Planner({
                       <button className="plan-open" data-testid={`load-plan-btn-${i}`} onClick={() => handleLoadPlan(p)}>
                         <b>{p.name}</b><small>{new Date(p.createdAt).toLocaleDateString()} · Open</small>
                       </button>
+                      <button
+                        type="button"
+                        className="plan-download"
+                        data-testid={`download-plan-btn-${i}`}
+                        aria-label={`Download ${p.name} as PDF`}
+                        aria-busy={pdfPlan?.id === p.id}
+                        disabled={!!pdfPlan}
+                        onClick={() => void handleDownloadPlan(p)}
+                      ><Download size={15} aria-hidden="true" /> PDF</button>
                       <button className="delete-inline" data-testid={`delete-plan-btn-${i}`} onClick={() => handleDeletePlan(p.id)} aria-label="Delete plan">×</button>
                     </div>
-                    <textarea className="plan-notes" data-testid={`plan-notes-${i}`} rows={2} value={p.notes ?? ""} placeholder="Add a comment…"
+                    <textarea className="plan-notes" data-testid={`plan-notes-${i}`} rows={2} value={p.notes ?? ""} placeholder="Comments (optional)" aria-label={`Comments for ${p.name}`}
                       onChange={(e) => handleUpdatePlanNotes(p.id, e.target.value)} />
                   </div>
                 ))}
@@ -408,6 +456,36 @@ export function Planner({
 
         </div>
       </div>
+      {pdfPlan && (
+        <div className="plan-export-stage" aria-hidden="true">
+          <div className="room-plan" ref={pdfRoom} style={{ width: ROOM_W }}>
+            <div className="board-strip">WHITEBOARD</div>
+            <div className="classroom-canvas" style={{
+              height: pdfPlan.roomHeight ?? canvasHeight(pdfPlan.groups.length, pdfFootprint, pdfAtFront),
+              minHeight: 0,
+            }}>
+              <div className="teacher-desk" style={{ left: `${pdfPlan.layout.teacher.x}%`, top: `${pdfPlan.layout.teacher.y}%` }}>Teacher's Desk</div>
+              {pdfPlan.groups.map((group, index) => {
+                const position = pdfPlan.layout.desks[index] ?? pdfPositions[index];
+                return (
+                  <div key={index} className="table-group" style={{
+                    left: `${position.x}%`,
+                    top: `${position.y}%`,
+                    transform: `rotate(${pdfPlan.rotations[index] ?? 0}deg)`,
+                  }}>
+                    <div className="table-group-header"><span className="unit-label">{tableLabel(pdfSize, index)}</span></div>
+                    <TableFurniture size={pdfSize} seats={group.map((id) => (
+                      <div key={id} className="seat">
+                        <div className="seat-inner"><span className="seat-name">{cleanStudentName(pdfNames[id] ?? "") || "Vacant"}</span></div>
+                      </div>
+                    ))} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -496,6 +574,33 @@ function TeacherDesk({ x, y, onMove }: { x: number; y: number; onMove: (x: numbe
   );
 }
 
+const tableLabel = (size: number, index: number) => `${size <= 2 ? "Desk" : "Group"} ${index + 1}`;
+
+function TableFurniture({ size, seats, tableRef, ...props }: HTMLAttributes<HTMLDivElement> & {
+  size: number;
+  seats: ReactNode[];
+  tableRef?: Ref<HTMLDivElement>;
+}) {
+  const isPair = size <= 2;
+  const leftCount = Math.ceil(seats.length / 2);
+  return (
+    <div className={`table-container ${isPair ? "pair-container" : "group-container"}`} ref={tableRef} {...props}>
+      {isPair ? (
+        <>
+          <div className={`table-surface pair-surface ${size === 1 ? "single-surface" : ""}`} />
+          <div className="seats-container pair-seats">{seats}</div>
+        </>
+      ) : (
+        <>
+          <div className="seats-container group-col">{seats.slice(0, leftCount)}</div>
+          <div className="table-surface group-surface vertical" />
+          <div className="seats-container group-col">{seats.slice(leftCount)}</div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ── DraggableTableGroup ────────────────────────────────────────────
 
 function DraggableTableGroup({
@@ -521,8 +626,7 @@ function DraggableTableGroup({
   const [isDraggingDesk, setIsDraggingDesk] = useState(false);
 
   const size = layoutSize(layout);
-  const isPair = size <= 2;
-  const label = isPair ? `Desk ${groupIndex + 1}` : `Group ${groupIndex + 1}`;
+  const label = tableLabel(size, groupIndex);
 
   const groupIds = new Set(group.map((s) => s.id));
   const conflictMap = new Map<string, "hard" | "soft">();
@@ -591,7 +695,6 @@ function DraggableTableGroup({
     deskDragRef.current = null;
   };
 
-  const topCount = Math.ceil(group.length / 2);
   const renderSeat = (student: Student, si: number) => {
     const isLocked = lockedIds.has(student.id);
     const conflict = conflictMap.get(student.id);
@@ -648,22 +751,10 @@ function DraggableTableGroup({
         </div>
       </div>
 
-      <div className={`table-container ${isPair ? "pair-container" : "group-container"}`} ref={tableRef}
+      <TableFurniture size={size} seats={group.map(renderSeat)} tableRef={tableRef}
         onDragOver={(e) => e.preventDefault()}
-        onDrop={() => { if (dragSource && dragSource.group !== groupIndex) { onMoveStudent(dragSource.group, dragSource.seat, groupIndex, group.length); dragSource = null; } }}>
-        {isPair ? (
-          <>
-            <div className={`table-surface pair-surface ${size === 1 ? "single-surface" : ""}`} />
-            <div className="seats-container pair-seats">{group.map((s, si) => renderSeat(s, si))}</div>
-          </>
-        ) : (
-          <>
-            <div className="seats-container group-col">{group.slice(0, topCount).map((s, i) => renderSeat(s, i))}</div>
-            <div className="table-surface group-surface vertical" />
-            <div className="seats-container group-col">{group.slice(topCount).map((s, i) => renderSeat(s, topCount + i))}</div>
-          </>
-        )}
-      </div>
+        onDrop={() => { if (dragSource && dragSource.group !== groupIndex) { onMoveStudent(dragSource.group, dragSource.seat, groupIndex, group.length); dragSource = null; } }}
+      />
     </div>
   );
 }

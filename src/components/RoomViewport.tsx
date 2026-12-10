@@ -90,7 +90,7 @@ export function RoomViewport({ width, height, actions, children }: { width: numb
       </div>
       <div ref={scroller} className={`room-scroll ${zoom > 1 ? "zoomed" : ""}`} data-testid="room-scroll" style={{ height: baseH }}>
         <div className="room-stage" style={{ width: width * scale, height: (height + BOARD_H) * scale }}>
-          <div className="room-scaled" style={{ width, transform: `scale(${scale})` }}>{children}</div>
+          <div className="room-scaled room-plan" style={{ width, transform: `scale(${scale})` }}>{children}</div>
         </div>
       </div>
     </div>
