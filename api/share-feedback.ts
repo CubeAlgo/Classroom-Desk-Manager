@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
+import { inflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
-import { readRoomLink } from "../src/sharedRoomLink.ts";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SECRET = /^[0-9a-f]{64}$/;
@@ -10,6 +10,17 @@ const response = (data: unknown, status = 200) =>
 const unavailable = () => response({ error: "Guest notes are unavailable right now." }, 503);
 const invalid = () => response({ error: "This feedback request is invalid." }, 400);
 const missing = () => response({ error: "This feedback link couldn’t be opened." }, 404);
+
+function validSnapshot(snapshot: string) {
+  if (snapshot.length > 12000 || !/^[\w-]+$/.test(snapshot)) return false;
+  try {
+    const inflated = inflateSync(Buffer.from(snapshot, "base64url"), { maxOutputLength: 192000 });
+    const { version, room } = JSON.parse(inflated.toString("utf8"));
+    return version === 1 && !!room && Array.isArray(room.tables) && room.tables.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 export default {
   async fetch(request: Request) {
@@ -36,7 +47,7 @@ export default {
       if (action === "create") {
         if (typeof snapshot !== "string" || typeof owner !== "string" || typeof guest !== "string" ||
           !SECRET.test(owner) || !SECRET.test(guest) || owner === guest) return invalid();
-        if (!(await readRoomLink(`#${snapshot}`).catch(() => null))) return invalid();
+        if (!validSnapshot(snapshot)) return invalid();
         const { data, error } = await storage.rpc("deskly_create_feedback_share", {
           share_id: id, room_snapshot: snapshot, owner_hash: hash(owner), guest_hash: hash(guest),
         });
