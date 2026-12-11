@@ -114,6 +114,17 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 
 Classes, students, and rules are then stored in Supabase. Saved plans, room layouts, and the music preference always stay in the browser. The included migrations are single-tenant with no authentication, so they are intended for personal or demo use.
 
+## Enable guest notes
+
+The **Share arrangement** panel supports view-only links on a static deployment. Guest notes use the separate feedback tables and database functions in `supabase/migrations/20261211143000_add_shared_plan_feedback.sql`. Apply that migration to a Supabase project and configure these server environment variables for the Vercel deployment.
+
+| Variable | Value |
+|---|---|
+| `DESKLY_SHARE_SUPABASE_URL` | Supabase project URL |
+| `DESKLY_SHARE_SERVICE_ROLE_KEY` | Server-side Supabase service role key |
+
+Keep the service role key in the server configuration. The feedback project can be separate from the optional browser-facing classroom database. After redeploying, open **Arrange room → Share arrangement → Create link with guest notes**. Send the guest link to other teachers and keep the private teacher link to read their notes. Existing view-only links remain valid.
+
 ## Run Locally
 
 Requires [Node.js](https://nodejs.org) 18 or newer.

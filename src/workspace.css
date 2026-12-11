@@ -543,3 +543,14 @@
 .shared-room-main > p { margin: 10px 0 24px; }
 .shared-room-main .seat, .shared-room-main .teacher-desk { cursor: default; }
 .shared-room-main .seat:hover { transform: none; }
+.feedback-links { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.feedback-links > :is(button, a), .feedback-notes form > button { justify-self: start; text-decoration: none; }
+.feedback-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.feedback-link label, .feedback-notes form, .feedback-notes label { display: grid; gap: 6px; }
+.feedback-notes { margin-top: 24px; }
+.feedback-notes form { max-width: 640px; gap: 12px; }
+.feedback-notes textarea { resize: vertical; }
+.feedback-notes ul { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.feedback-notes li { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.feedback-notes li time { margin-inline-start: 10px; color: var(--text-soft); font-size: 12px; }
+.feedback-notes li p { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }

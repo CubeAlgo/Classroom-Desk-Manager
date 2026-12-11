@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy } from "lucide-react";
 import { makeRoomLink } from "../sharedRoomLink";
+import { FeedbackLinks } from "./FeedbackLinks";
 import type { RoomSnapshot } from "./RoomDiagram";
 
 export function ShareArrangement({ room }: { room: RoomSnapshot }) {
@@ -45,12 +46,13 @@ export function ShareArrangement({ room }: { room: RoomSnapshot }) {
           setIncludeNames(event.target.checked);
         }} /> Include student names
       </label>
+      {link && <FeedbackLinks key={link} snapshotLink={link} />}
       {link ? (
         <div className="share-link-controls">
           <input ref={inputRef} className="text-input" data-testid="arrangement-share-link" aria-label="Arrangement link"
             readOnly value={link} onFocus={(event) => event.currentTarget.select()} />
-          <button type="button" className="text-button filled" onClick={() => void copyLink()}>
-            <Copy size={16} aria-hidden="true" /> Copy link
+          <button type="button" className="text-button outlined" onClick={() => void copyLink()}>
+            <Copy size={16} aria-hidden="true" /> Copy view-only link
           </button>
         </div>
       ) : error ? <p className="field-error" role="alert">{error}</p> : <p role="status">Creating link…</p>}
