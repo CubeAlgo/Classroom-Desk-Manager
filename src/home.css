@@ -371,7 +371,7 @@
   .home-hero-copy > p { margin-top: 18px; }
   .home-cta { margin-top: 16px; }
   .hero-preview { width: min(100%, 590px); }
-  .classroom-backdrop::before { background-position: 11% top; }
+  .classroom-backdrop::before { background-position: 42% top; }
   .classroom-backdrop::after {
     background:
       linear-gradient(180deg, #13251eaa, transparent 14%, transparent 79%, #172a22a6),
