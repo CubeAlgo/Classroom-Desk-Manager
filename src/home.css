@@ -115,7 +115,7 @@
 
 .classroom-backdrop::before {
   content: "";
-  background: url("./assets/classroom-sunset.webp") center top / cover no-repeat;
+  background: url("./assets/classroom-sunset.webp") center 30% / cover no-repeat;
 }
 
 .classroom-backdrop::after {
@@ -193,15 +193,15 @@
   text-decoration: none;
 }
 
-.hero-preview { min-width: 0; margin: 0; }
+.hero-preview { width: min(100%, 620px); min-width: 0; justify-self: center; margin: 0; }
 
 .hp-window {
   container-type: inline-size;
   overflow: hidden;
-  border: 1px solid #fff7e6;
+  border: 1px solid #ecf1da63;
   border-radius: clamp(12px, 1.4vw, 22px);
-  background: #f7f2e7;
-  box-shadow: 0 24px 48px #25221466, 0 3px 8px #2c201747;
+  background: linear-gradient(145deg, #f8f1d629, #e1efcf1c 48%, #cee2ce10), #18382c26;
+  box-shadow: inset 0 0 22px #eef5d411, 0 0 26px #e8f4cd20, 0 10px 24px #172a2240;
 }
 
 .hp-bar {
@@ -209,13 +209,15 @@
   align-items: center;
   gap: clamp(4px, 1.25cqi, 7px);
   padding: clamp(9px, 2.6cqi, 15px) clamp(10px, 2.9cqi, 18px);
-  border-bottom: 1px solid #e6decd;
-  color: #536057;
-  font-size: clamp(9px, 2.12cqi, 13px);
+  border-bottom: 1px solid #eef4df35;
+  color: #f4f3e3;
+  text-shadow: 0 1px 3px #162c22a0;
+  font-size: clamp(10px, 2.12cqi, 13px);
   font-weight: 650;
 }
 
-.hp-bar i { width: clamp(5px, 1.55cqi, 9px); aspect-ratio: 1; border-radius: 50%; background: #dcd5c7; }
+.hp-bar i { width: clamp(5px, 1.55cqi, 9px); aspect-ratio: 1; border-radius: 50%; background: #f1efdc66; }
+.hp-bar i:first-child { background: #fff3c6b8; }
 .hp-bar span { margin-left: .55em; }
 
 .hp-room {
@@ -226,10 +228,13 @@
   aspect-ratio: 1.48;
   margin: clamp(7px, 2.3cqi, 14px);
   padding-top: 2%;
-  border: 1px solid #ece5d7;
+  border: 1px solid #edf4dc40;
   border-radius: 8px;
-  background: linear-gradient(#e8e2d6 1px, transparent 1px), linear-gradient(90deg, #e8e2d6 1px, transparent 1px), #fffcf2;
-  background-size: 3.8% 5.7%;
+  background:
+    radial-gradient(ellipse at 12% 65%, #fff0ba1c, transparent 72%),
+    linear-gradient(#e3ebd314 1px, transparent 1px),
+    linear-gradient(90deg, #e3ebd314 1px, transparent 1px);
+  background-size: 100% 100%, 3.8% 5.7%, 3.8% 5.7%;
 }
 
 .hp-board, .hp-teacher {
@@ -243,8 +248,15 @@
   padding: .5em 1em;
 }
 
-.hp-board { width: 46%; background: #fffefa; color: #54645b; border-color: #cdd1c6; }
-.hp-teacher { margin-top: 1.4%; background: var(--sun-bg); color: #775118; border-color: #e6bb65; }
+.hp-board {
+  width: 46%;
+  background: #edf4db28;
+  color: #fbf8e9;
+  border-color: #f2f6e367;
+  box-shadow: 0 0 12px #edf6d825;
+  text-shadow: 0 1px 2px #162c22;
+}
+.hp-teacher { margin-top: 1.4%; background: #f5dfac; color: #543c1e; border-color: #fff0cc; box-shadow: 0 0 10px #f4e3b63b; }
 .hp-tables { position: absolute; inset: 35% 4.5% 10%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16% 5%; align-content: space-between; }
 .hp-table { display: grid; gap: clamp(3px, .7cqi, 5px); grid-column: span 2; }
 .hp-table:nth-child(4) { grid-column: 2 / span 2; }
@@ -257,17 +269,23 @@
   background: var(--seat-tint);
   color: #232d28;
   text-align: center;
-  font-size: clamp(7px, 2cqi, 12px);
+  font-size: clamp(9px, 2cqi, 12px);
   line-height: 1;
   font-weight: 750;
+  box-shadow: 0 0 9px var(--surface-tint);
 }
 
-.hp-surface { height: clamp(12px, 4.7cqi, 28px); border-radius: clamp(4px, 1.1cqi, 7px); background: var(--surface-tint); }
-.hp-window .coral { --seat-tint: #f58d78; --surface-tint: var(--coral-bg); }
-.hp-window .sun { --seat-tint: #f5be51; --surface-tint: var(--sun-bg); }
-.hp-window .mint { --seat-tint: #57c2a0; --surface-tint: var(--mint-bg); }
-.hp-window .sky { --seat-tint: #77b8ed; --surface-tint: var(--sky-bg); }
-.hp-window .grape { --seat-tint: #b093df; --surface-tint: var(--grape-bg); }
+.hp-surface {
+  height: clamp(12px, 4.7cqi, 28px);
+  border: 1px solid #f1f5de26;
+  border-radius: clamp(4px, 1.1cqi, 7px);
+  background: var(--surface-tint);
+}
+.hp-window .coral { --seat-tint: #f58d78; --surface-tint: #f58d7838; }
+.hp-window .sun { --seat-tint: #f5be51; --surface-tint: #f5be5138; }
+.hp-window .mint { --seat-tint: #71d0b1; --surface-tint: #71d0b138; }
+.hp-window .sky { --seat-tint: #87c3ed; --surface-tint: #87c3ed38; }
+.hp-window .grape { --seat-tint: #bca3e6; --surface-tint: #bca3e638; }
 
 .hp-sticker { position: absolute; top: 12%; display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; }
 .hp-sticker.star { right: 7%; width: 6%; background: var(--sun); color: #fffdfa; font-size: clamp(10px, 3.2cqi, 20px); }
