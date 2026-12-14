@@ -105,20 +105,23 @@ Splitting a class or reusing a roster? On the setup page, tick the students you 
 
 By default, Deskly stores everything **in your browser on your device**. There are no accounts and nothing is uploaded. Clearing your browser data removes your classes.
 
-To use a shared backend instead, create a [Supabase](https://supabase.com) project, run the SQL files in [`supabase/migrations`](supabase/migrations) in order, and add these to a `.env` file:
-
-```
-VITE_SUPABASE_URL=your-project-url
-VITE_SUPABASE_ANON_KEY=your-anon-key
-```
-
-Classes, students, and rules are then stored in Supabase. Saved plans, room layouts, and the music preference always stay in the browser. Classroom databases installed before the teacher accounts migration use single-tenant policies intended for personal or demo use.
+With teacher accounts enabled, classroom owners store classes, students, and rules in Supabase. Saved plans, room layouts, and the music preference stay in the browser. Existing browser-only classes do not automatically move into a teacher account.
 
 ## Enable teacher accounts
 
-Teacher accounts are opt-in. Use an isolated Supabase project and apply the classroom migrations, including `supabase/migrations/20261214223000_add_teacher_accounts.sql`. The new policies make existing unowned classroom rows inaccessible until an administrator maps them to verified owners. Confirm that mapping before applying the migration to a database that contains real classes.
+1. For a fresh install, create a [Supabase project](https://supabase.com/dashboard) and apply the SQL files in [`supabase/migrations`](supabase/migrations) in filename order. If an existing project contains classrooms, back it up and plan the ownership mapping first. The teacher-accounts migration makes unowned classroom records inaccessible to teachers until an administrator assigns verified owners.
+2. [Configure the Google provider in Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google). In the Google OAuth web client, add the callback URL shown by Supabase under **Authorized redirect URIs**. In Supabase **Authentication → URL Configuration**, set **Site URL** to the live Deskly origin and add the exact Deskly return URL under **Redirect URLs**, for example `https://classroom-desk-manager.vercel.app/?my-classes=1`. Add a separate return URL for each test or alternate hostname you use.
+3. Set these [Vercel environment variables](https://vercel.com/docs/environment-variables) for the deployment you want to enable. For local development, set them in `.env.local`.
 
-[Configure Google sign-in in Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google) and allow the deployed callback URL ending in `/?my-classes=1`. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_DESKLY_TEACHER_ACCOUNTS=true` in Vercel, then redeploy. Keep the flag off on the live site until sign-in, invite redemption, and data access are checked with test accounts.
+   | Variable | Value |
+   |---|---|
+   | `VITE_SUPABASE_URL` | Supabase project URL |
+   | `VITE_SUPABASE_ANON_KEY` | Supabase publishable key or legacy anon key |
+   | `VITE_DESKLY_TEACHER_ACCOUNTS` | `true` |
+
+   Vite includes these values in the browser build. Keep all private Supabase keys out of `VITE_` variables. Google OAuth credentials belong in the Supabase provider settings.
+
+4. Redeploy after saving the Vercel variables. Test with two accounts before enabling teacher accounts on a live site. Check Google sign-in, class creation, invitation redemption, and classroom privacy.
 
 The homepage stays public. Choosing **My Classes** leads to Google sign-in for signed-out teachers. The class owner opens **Teachers** beside **See seating arrangements** to invite by email or create a one-use code. The recipient signs in to accept their invitation or enters the code below **Create classroom**. Plans, room layouts, and the roster clipboard remain browser-local and are scoped to the signed-in teacher. Browser-local imports and member access to published seating plans are separate follow-up work.
 
