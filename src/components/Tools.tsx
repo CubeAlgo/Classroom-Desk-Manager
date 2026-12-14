@@ -6,9 +6,10 @@ import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, GraduationCap, House, Ma
 import type { Page } from "../App";
 import "../home.css";
 
+const CONTACT_LINK = "mailto:desklymain@gmail.com";
 const TABLES = [
   ["Mia", "Leo", "Ava", "Sam"],
-  ["Zoe", "Max", "Nia", "Jude"],
+  ["Zoe", "Max", null, "Jude"],
   ["Ivy", "Ben", "Ella", "Omar"],
   ["Kai", "Lily", "Noah", "Tess"],
   ["Ruby", "Eli", "Nora", "Finn"],
@@ -17,7 +18,7 @@ const COLORS = ["coral", "sun", "mint", "sky", "grape"];
 
 function HeroPreview() {
   return (
-    <figure className="hero-preview" role="img" aria-label="Example seating chart for Ms. Rivera’s second-grade class, with five colorful tables and four students at each table">
+    <figure className="hero-preview" role="img" aria-label="Example seating chart for Ms. Rivera’s second-grade class, with 19 students across five tables and three students at the middle table">
       <div className="hp-window" aria-hidden="true">
         <div className="hp-bar"><i /><i /><i /><span>Room 12 · Ms. Rivera’s 2nd Grade</span></div>
         <div className="hp-room">
@@ -26,9 +27,9 @@ function HeroPreview() {
           <div className="hp-tables">
             {TABLES.map((seats, i) => (
               <div key={seats[0]} className="hp-table">
-                <div className="hp-seats">{seats.slice(0, 2).map((name, j) => <b key={name} className={COLORS[(i + j) % COLORS.length]}>{name}</b>)}</div>
+                <div className="hp-seats">{seats.slice(0, 2).map((name, j) => name && <b key={name} className={COLORS[(i + j) % COLORS.length]}>{name}</b>)}</div>
                 <div className={`hp-surface ${COLORS[(i + 2) % COLORS.length]}`} />
-                <div className="hp-seats">{seats.slice(2).map((name, j) => <b key={name} className={COLORS[(i + j + 2) % COLORS.length]}>{name}</b>)}</div>
+                <div className="hp-seats">{seats.slice(2).map((name, j) => name && <b key={name} className={COLORS[(i + j + 2) % COLORS.length]}>{name}</b>)}</div>
               </div>
             ))}
           </div>
@@ -139,9 +140,9 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
     onNavigate(page);
   };
 
-  const openHomeSection = (section: "how-to" | "contact") => {
+  const openHowTo = () => {
     flushSync(() => navigate("tools"));
-    const target = document.getElementById(section);
+    const target = document.getElementById("how-to");
     target?.focus({ preventScroll: true });
     target?.scrollIntoView();
   };
@@ -169,13 +170,10 @@ function NavigationHeader({ onNavigate, active }: { onNavigate: Navigate; active
           }}><House aria-hidden="true" /> Home</button>
           <button data-testid="nav-classes-btn" aria-current={active === "classes" ? "page" : undefined} onClick={() => navigate("hub")}><GraduationCap aria-hidden="true" /> My Classes</button>
           <button aria-current={active === "groupmaker" ? "page" : undefined} onClick={() => navigate("groupmaker")}><Users aria-hidden="true" /> Group Maker</button>
-          {active ? <>
-            <button onClick={() => openHomeSection("how-to")}><BookOpen aria-hidden="true" /> How It Works</button>
-            <button onClick={() => openHomeSection("contact")}><Mail aria-hidden="true" /> Contact</button>
-          </> : <>
-            <a href="#how-to" onClick={() => setMenuOpen(false)}><BookOpen aria-hidden="true" /> How It Works</a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}><Mail aria-hidden="true" /> Contact</a>
-          </>}
+          {active
+            ? <button onClick={openHowTo}><BookOpen aria-hidden="true" /> How It Works</button>
+            : <a href="#how-to" onClick={() => setMenuOpen(false)}><BookOpen aria-hidden="true" /> How It Works</a>}
+          <a href={CONTACT_LINK} onClick={() => setMenuOpen(false)}><Mail aria-hidden="true" /> Email us!</a>
         </nav>
       </div>
       <Brand onClick={() => active ? navigate("tools") : window.scrollTo(0, 0)} />
@@ -231,10 +229,10 @@ export function Tools({ onNavigate }: { onNavigate: Navigate }) {
       <footer className="home-contact" id="contact" tabIndex={-1}>
         <div className="home-contact-inner home-width" data-reveal>
           <div>
-            <h2>Contact</h2>
+            <h2>Email us!</h2>
             {!supabase && <p className="home-storage-note">Your classes and room plans stay in this browser.</p>}
           </div>
-          <a href="https://github.com/CubeAlgo/Classroom-Desk-Manager/issues">Send feedback on GitHub <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href={CONTACT_LINK}>desklymain@gmail.com <Mail size={18} aria-hidden="true" /></a>
         </div>
       </footer>
     </div>
