@@ -572,6 +572,21 @@
 .teacher-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .teacher-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
 .teacher-list .class-teachers { flex-basis: 100%; }
+.teacher-identity { display: flex; flex: 1 1 160px; align-items: center; gap: 12px; }
+.teacher-avatar {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e4ebdc;
+  font-weight: 700;
+}
+.teacher-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.teacher-name { min-width: 0; font-weight: 650; }
+.teacher-role { padding: 4px 10px; border-radius: 999px; background: #e4ebdc; font-size: .85em; }
 .teacher-code { display: grid; justify-items: start; gap: 8px; }
 .teacher-inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .teacher-inline-form label { display: grid; gap: 5px; flex: 1 1 180px; }

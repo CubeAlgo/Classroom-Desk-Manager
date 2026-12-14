@@ -53,17 +53,6 @@
 .deskly-home .home-header .brand-mark { width: 30px; height: 30px; background: transparent; padding: 0; }
 .deskly-home .home-header .brand-name { font: 650 24px/1 var(--home-sans); letter-spacing: -.06em; }
 
-/* Temporary marker for the production deployment check. */
-.deskly-home .home-header .brand-lockup::after {
-  content: "";
-  width: 22px;
-  height: 22px;
-  margin-left: 4px;
-  border: 2px solid var(--home-cream);
-  border-radius: 50%;
-  background: #ff6b54;
-}
-
 .deskly-home .home-header .music-toggle {
   justify-self: end;
   min-width: 42px;

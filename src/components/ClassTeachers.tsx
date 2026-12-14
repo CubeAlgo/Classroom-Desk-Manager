@@ -1,6 +1,36 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClassCode, getClassTeachers, inviteTeacher, type ClassTeacher } from "../teacherAccounts";
 
+function googleAvatar(url?: string | null) {
+  if (!url) return;
+  try {
+    const avatar = new URL(url);
+    if (avatar.protocol === "https:" && avatar.hostname.endsWith(".googleusercontent.com")) {
+      return avatar.href;
+    }
+  } catch {
+    // Missing or malformed photos use initials.
+  }
+}
+
+function TeacherIdentity({ teacher }: { teacher: ClassTeacher }) {
+  const [failedPhoto, setFailedPhoto] = useState<string>();
+  const name = teacher.name?.trim();
+  const initials = name?.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
+  const photo = googleAvatar(teacher.avatarUrl);
+
+  return (
+    <span className="teacher-identity">
+      <span className="teacher-avatar" aria-hidden="true">
+        {photo && photo !== failedPhoto
+          ? <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailedPhoto(photo)} />
+          : initials || "T"}
+      </span>
+      <span className="teacher-name">{name || "Teacher"}</span>
+    </span>
+  );
+}
+
 export function ClassTeachers({ classId, canInvite }: { classId: string; canInvite: boolean }) {
   const [teachers, setTeachers] = useState<ClassTeacher[] | null>(null);
   const [email, setEmail] = useState("");
@@ -47,7 +77,8 @@ export function ClassTeachers({ classId, canInvite }: { classId: string; canInvi
       {teachers ? (
         <ul className="teacher-list">
           {teachers.map((teacher) => <li key={teacher.id}>
-            <span>{teacher.email}</span><strong>{teacher.role === "owner" ? "Main teacher" : "Co-teacher"}</strong>
+            <TeacherIdentity teacher={teacher} />
+            <strong className="teacher-role">{teacher.role === "owner" ? "Main teacher" : "Co-teacher"}</strong>
           </li>)}
         </ul>
       ) : !error && <p role="status">Loading teachers…</p>}
