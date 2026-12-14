@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import {
   fetchStudents, createStudent, updateStudent, deleteStudent,
   fetchConstraints, createConstraint, updateConstraint, deleteConstraint,
@@ -54,6 +54,8 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [clip, setClip] = useState<Clip | null>(readClip);
   const [notice, setNotice] = useState("");
+  const [dismissedTipClass, setDismissedTipClass] = useState<string | null>(null);
+  const addStudentInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -170,6 +172,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
     };
     localStorage.setItem(CLIP, JSON.stringify(data));
     setClip(data);
+    setDismissedTipClass(null);
     setNotice(`Copied ${picked.length} student${picked.length === 1 ? "" : "s"}. Open another class and press ${KEY}V to paste.`);
   }, [students, selectedIds, constraints, classId]);
 
@@ -196,6 +199,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
       setStudents((prev) => [...prev, ...created]);
       setConstraints((prev) => [...prev, ...links]);
     } catch (e) { console.error(e); }
+    setDismissedTipClass(null);
     setNotice(`Pasted ${created.length} student${created.length === 1 ? "" : "s"}${skipped ? ` · ${skipped} already here` : ""}.`);
   }, [students, classId]);
 
@@ -271,7 +275,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
           </div>
 
           <div className="add-student-bar">
-            <input className={`text-input ${newName.trim() && isDuplicate("", newName) ? "invalid" : ""}`} data-testid="add-student-input" aria-label="Student name" value={newName} placeholder="Type a student's name and press Enter"
+            <input ref={addStudentInput} className={`text-input ${newName.trim() && isDuplicate("", newName) ? "invalid" : ""}`} data-testid="add-student-input" aria-label="Student name" value={newName} placeholder="Type a student's name and press Enter"
               onChange={(e) => { setNewName(e.target.value); setAddError(""); }} onKeyDown={(e) => e.key === "Enter" && handleAddOne()} />
             <button className="text-button filled" data-testid="add-student-btn" onClick={handleAddOne} disabled={!!newName.trim() && isDuplicate("", newName)}>＋ Add student</button>
             <button className="text-button outlined" data-testid="paste-list-btn" onClick={() => setBulkOpen((v) => !v)}>Paste a list</button>
@@ -290,7 +294,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
             </div>
           )}
 
-          {(selectedIds.size > 0 || (clip && clip.students.length > 0) || notice) && (
+          {(selectedIds.size > 0 || (dismissedTipClass !== classId && (clip?.students.length || notice))) && (
             <div className="select-bar" data-testid="select-bar">
               {selectedIds.size > 0 ? (
                 <>
@@ -304,6 +308,13 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
                 <button className="text-button outlined paste-btn" data-testid="paste-students-btn" onClick={pasteClip}>Paste {clip.students.length} copied <kbd>{KEY}V</kbd></button>
               )}
               {notice && <span className="select-notice" data-testid="select-notice">{notice}</span>}
+              {!selectedIds.size && (
+                <button type="button" className="select-dismiss" aria-label="Dismiss roster tip" onClick={() => {
+                  setDismissedTipClass(classId);
+                  setNotice("");
+                  addStudentInput.current?.focus();
+                }}><X size={16} aria-hidden="true" /></button>
+              )}
             </div>
           )}
 
