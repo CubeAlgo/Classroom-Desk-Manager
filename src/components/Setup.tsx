@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Users, X } from "lucide-react";
 import {
   fetchStudents, createStudent, updateStudent, deleteStudent,
   fetchConstraints, createConstraint, updateConstraint, deleteConstraint,
@@ -10,11 +10,13 @@ import { SiteHeader } from "./Tools";
 import { StudentSettings, GearIcon } from "./StudentSettings";
 import { KidAvatar } from "./KidAvatar";
 import { LAYOUTS, cleanStudentName } from "../lib";
+import { teacherAccountsEnabled, teacherStorageKey } from "../supabase";
+import { ClassTeachers } from "./ClassTeachers";
 
 const CLIP = "desk-planner-clipboard";
 type ClipStudent = StudentPatch & { key: string; name: string };
 type Clip = { fromClassId: string; students: ClipStudent[]; constraints: { a: string; b: string; strength: ConstraintStrength }[] };
-const readClip = (): Clip | null => { try { return JSON.parse(localStorage.getItem(CLIP) || "null"); } catch { return null; } };
+const readClip = (): Clip | null => { try { return JSON.parse(localStorage.getItem(teacherStorageKey(CLIP)) || "null"); } catch { return null; } };
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const KEY = isMac ? "⌘" : "Ctrl+";
 
@@ -55,6 +57,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
   const [clip, setClip] = useState<Clip | null>(readClip);
   const [notice, setNotice] = useState("");
   const [dismissedTipClass, setDismissedTipClass] = useState<string | null>(null);
+  const [teachersOpen, setTeachersOpen] = useState(false);
   const addStudentInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -170,7 +173,7 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
       students: picked.map((s) => ({ key: s.id, name: s.name, visibility: s.visibility, behavior: s.behavior, near_teacher: s.near_teacher, notes: s.notes, hearing: s.hearing, esl: s.esl, avatar: s.avatar })),
       constraints: constraints.filter((c) => ids.has(c.student_a_id) && ids.has(c.student_b_id)).map((c) => ({ a: c.student_a_id, b: c.student_b_id, strength: c.strength })),
     };
-    localStorage.setItem(CLIP, JSON.stringify(data));
+    localStorage.setItem(teacherStorageKey(CLIP), JSON.stringify(data));
     setClip(data);
     setDismissedTipClass(null);
     setNotice(`Copied ${picked.length} student${picked.length === 1 ? "" : "s"}. Open another class and press ${KEY}V to paste.`);
@@ -235,12 +238,19 @@ export function Setup({ classId, classData, onNavigate, onClassUpdated }: {
             <button className="workspace-back" data-testid="setup-back-btn" onClick={() => onNavigate("hub")}><ArrowLeft size={15} aria-hidden="true" /> All classes</button>
             <h1>{name.trim() || "Class setup"}</h1>
           </div>
+          <div className="teacher-heading-actions">
+          {teacherAccountsEnabled && (
+            <button type="button" className="text-button outlined" aria-expanded={teachersOpen}
+              onClick={() => setTeachersOpen((open) => !open)}><Users size={17} aria-hidden="true" /> Teachers</button>
+          )}
           <button className="text-button filled map-cta" data-testid="setup-review-map-btn" onClick={() => onNavigate("planner", classId)}
             disabled={students.length === 0} title={students.length === 0 ? "Add students first" : undefined}>
             <span className="map-cta-copy"><b>See seating arrangements</b><small>{students.length === 0 ? "Add students first" : "Compare five seating options"}</small></span>
             <ArrowRight size={20} aria-hidden="true" />
           </button>
+          </div>
         </section>
+        {teachersOpen && <ClassTeachers key={classId} classId={classId} canInvite />}
 
         <section className="panel setup-details" aria-labelledby="room-settings-title" data-testid="class-details-panel">
           <h2 id="room-settings-title">Room settings</h2>

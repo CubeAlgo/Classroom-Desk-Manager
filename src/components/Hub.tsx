@@ -4,12 +4,14 @@ import { fetchClasses, fetchStudentCount, createClass, deleteClass, type ClassRo
 import type { Page } from "../App";
 import { SiteHeader } from "./Tools";
 import { LAYOUTS, layoutLabel, layoutSize } from "../lib";
+import { teacherStorageKey } from "../supabase";
+import { TeacherClasses } from "./TeacherClasses";
 
 const CLASS_ORDER_KEY = "deskly-class-order";
 
 function restoreClassOrder(classes: ClassRow[]): ClassRow[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(CLASS_ORDER_KEY) ?? "[]");
+    const saved: unknown = JSON.parse(localStorage.getItem(teacherStorageKey(CLASS_ORDER_KEY)) ?? "[]");
     if (!Array.isArray(saved)) return classes;
     const positions = new Map(saved.map((id: unknown, index) => [id, index]));
     // Keep new classes at the front in the order returned by fetchClasses.
@@ -191,7 +193,8 @@ function ClassCard({ cls, index, count, classCount, onNavigate, onDelete, onMove
   );
 }
 
-export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string) => void }) {
+export function Hub({ onNavigate, onSignOut }: { onNavigate: (page: Page, classId?: string) => void; onSignOut?: () => Promise<void> }) {
+  const [signOutError, setSignOutError] = useState("");
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -236,7 +239,7 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
     reordered.splice(to, 0, moved);
     let message = `${moved.name} moved to position ${to + 1} of ${classes.length}.`;
     try {
-      localStorage.setItem(CLASS_ORDER_KEY, JSON.stringify(reordered.map((cls) => cls.id)));
+      localStorage.setItem(teacherStorageKey(CLASS_ORDER_KEY), JSON.stringify(reordered.map((cls) => cls.id)));
     } catch {
       message += " The new order couldn’t be saved.";
     }
@@ -262,11 +265,17 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
             <h1>Your classes.</h1>
             <p>Manage your classrooms and seating arrangements.</p>
           </div>
-          {!creating && (
-            <button ref={newClassButton} className="text-button filled new-class-button" data-testid="new-class-btn" onClick={() => setCreating(true)}>
-              <Plus size={18} aria-hidden="true" /> New class
-            </button>
-          )}
+          <div className="teacher-heading-actions">
+            {onSignOut && <button type="button" className="text-button outlined" onClick={() => {
+              setSignOutError("");
+              void onSignOut().catch(() => setSignOutError("Couldn’t sign out. Try again."));
+            }}>Sign out</button>}
+            {!creating && (
+              <button ref={newClassButton} className="text-button filled new-class-button" data-testid="new-class-btn" onClick={() => setCreating(true)}>
+                <Plus size={18} aria-hidden="true" /> New class
+              </button>
+            )}
+          </div>
         </section>
         {creating && (
           <CreateClassCard
@@ -274,6 +283,8 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
             onCreated={(cls) => onNavigate("setup", cls.id)}
           />
         )}
+        {signOutError && <p className="field-error" role="alert">{signOutError}</p>}
+        {onSignOut && <TeacherClasses showCodeEntry={creating} />}
         {loading ? <div className="hub-loading" role="status">Loading your classes…</div> : (
           classes.length > 0 ? <div
             className="class-list"
@@ -332,7 +343,7 @@ export function Hub({ onNavigate }: { onNavigate: (page: Page, classId?: string)
                 } : undefined}
               />
             ))}
-          </div> : !creating && <p className="hub-loading">No classes yet.</p>
+          </div> : !creating && <p className="hub-loading">{onSignOut ? "No classrooms you own yet." : "No classes yet."}</p>
         )}
         <div className="class-order-status" role="status">{announcement}</div>
       </main>

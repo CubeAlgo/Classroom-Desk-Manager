@@ -554,3 +554,25 @@
 .feedback-notes li { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 .feedback-notes li time { margin-inline-start: 10px; color: var(--text-soft); font-size: 12px; }
 .feedback-notes li p { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.teacher-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.classes-scene .teacher-heading-actions { margin-inline-start: auto; }
+.teacher-sign-in, .workspace-main .class-teachers {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 2.45vw, 32px);
+  border: 1px solid var(--workspace-line);
+  border-radius: 14px;
+  background: var(--workspace-panel);
+}
+.teacher-sign-in { max-width: 520px; margin-inline: auto; }
+.teacher-sign-in button { justify-self: start; }
+.teacher-classes { display: grid; gap: 12px; }
+.workspace-main .class-teachers { margin-bottom: 16px; }
+.teacher-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.teacher-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+.teacher-list .class-teachers { flex-basis: 100%; }
+.teacher-code { display: grid; justify-items: start; gap: 8px; }
+.teacher-inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.teacher-inline-form label { display: grid; gap: 5px; flex: 1 1 180px; }
+.teacher-inline-form .text-input { margin: 0; }

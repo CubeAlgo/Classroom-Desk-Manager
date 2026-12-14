@@ -112,7 +112,15 @@ VITE_SUPABASE_URL=your-project-url
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Classes, students, and rules are then stored in Supabase. Saved plans, room layouts, and the music preference always stay in the browser. The included migrations are single-tenant with no authentication, so they are intended for personal or demo use.
+Classes, students, and rules are then stored in Supabase. Saved plans, room layouts, and the music preference always stay in the browser. Classroom databases installed before the teacher accounts migration use single-tenant policies intended for personal or demo use.
+
+## Enable teacher accounts
+
+Teacher accounts are opt-in. Use an isolated Supabase project and apply the classroom migrations, including `supabase/migrations/20261214223000_add_teacher_accounts.sql`. The new policies make existing unowned classroom rows inaccessible until an administrator maps them to verified owners. Confirm that mapping before applying the migration to a database that contains real classes.
+
+[Configure Google sign-in in Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google) and allow the deployed callback URL ending in `/?my-classes=1`. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_DESKLY_TEACHER_ACCOUNTS=true` in Vercel, then redeploy. Keep the flag off on the live site until sign-in, invite redemption, and data access are checked with test accounts.
+
+The homepage stays public. Choosing **My Classes** leads to Google sign-in for signed-out teachers. The class owner opens **Teachers** beside **See seating arrangements** to invite by email or create a one-use code. The recipient signs in to accept their invitation or enters the code below **Create classroom**. Plans, room layouts, and the roster clipboard remain browser-local and are scoped to the signed-in teacher. Browser-local imports and member access to published seating plans are separate follow-up work.
 
 ## Enable guest notes
 
